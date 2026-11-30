@@ -1,5 +1,6 @@
 @page "/games/listteamsforgame"
 @rendermode InteractiveServer
+@using System.Runtime.CompilerServices
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
 @inject NavigationManager navigation
@@ -21,7 +22,7 @@
                placeholder="e.g. Elena" @bind="captainName" />
     </div>
     <div class="col-md-auto">
-        <button @onclick="SearchTeams" type="button" class="btn btn-warning" id="SearchTeams">
+        <button @onclick="SearchTeams" type="button" class="btn btn-warning" id="SearchTeams" disabled="@isLoading">
             Search
         </button>
     </div>
@@ -30,7 +31,17 @@
 {
     <div class="alert alert-danger" id="ErrorMessage">@errorMessage</div>
 }
-@if (!searched)
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-items-center my-5"
+         id="Loading">
+        <div class="spinner-border text-warning" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <span class="ms-3">Loading teams...</span>
+    </div>
+}
+else if (!searched)
 {
     <div class="alert alert-info">Press Search to find teams.</div>
 }
@@ -157,13 +168,24 @@ else
     private string? errorMessage;
     private bool searched = false;
     private string? selectionError;
+    private bool isLoading = false;
 
     protected async Task SearchTeams() {
+        if (isLoading)
+        {
+            return;
+        }
+        isLoading = true;
+        searched = false;
         errorMessage = null;
         try { 
             Teams = await apiservice.GetTeamsForGameAsync(selectedSport, captainName);
         } catch (ApiException ex) {
             Teams = new List<TeamForGameDTO>();
+        } finally
+        {
+            isLoading = false;
+            searched = true;
         }
         StateHasChanged();
         searched = true;
