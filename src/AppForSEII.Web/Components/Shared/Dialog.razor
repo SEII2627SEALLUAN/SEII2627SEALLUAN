@@ -14,15 +14,15 @@
             <div class="modal-footer">
                 @switch (Type) {
                     case Category.Okay:
-                        <button type="button" class="btn btn-primary" @onclick=@Ok id="Button_DialogOK">
+                        <button type="button" class="btn btn-warning" @onclick=@Ok id="Button_DialogOK">
                             OK
                         </button>
                         break;
                     case Category.SaveNot:
-                        <button type="button" class="btn btn-primary" @onclick=@Ok id="Button_DialogOK">
+                        <button type="button" class="btn btn-warning" @onclick=@Ok id="Button_DialogOK">
                             Save
                         </button>
-                        <button type="button" class="btn btn-warning" @onclick="@Cancel" id="Button_DialogCancel">
+                        <button type="button" class="btn btn-danger" @onclick="@Cancel" id="Button_DialogCancel">
                             Don't Save
                         </button>
                         break;

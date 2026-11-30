@@ -106,11 +106,12 @@ else
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Name)), "The game name is required");
     }
 
+    /*
     if (String.IsNullOrWhiteSpace(gameState.Game.Place))
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Place)), "The location is required");
     }
-
+    */
     if (startDate == null || gameTime == null)
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Date)), "The date and the time are required.");
@@ -130,6 +131,12 @@ else
       if (msg.Length < 11 || msg.Length > 200 || !msg.StartsWith("Dear Team,")) {
         messageStore.Add(new FieldIdentifier(invitation, nameof(invitation.Message)),"The message must start with \"Dear Team,\" and have between 11 and 200 characters.");
       }
+
+    }
+
+    if (gameState.Game.Place.Length < 6 || gameState.Game.Place.Length > 50)
+    {
+      messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Place)), "The place must have between 6 and 50 characters.");
 
     }
 
