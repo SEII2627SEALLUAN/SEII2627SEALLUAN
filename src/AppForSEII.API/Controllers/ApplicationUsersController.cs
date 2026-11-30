@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AppForSEII.API.Data;
-using AppForSEII.API.DTOs.ApplicationUserDTO;
-using AppForSEII.API.Models; 
+using AppForSEII.API.Models;
 using AppForSEII.API.DTOs.TeamDTOs;
+using System.Net;
 
 
 
@@ -35,11 +35,11 @@ namespace AppForSEII.API.Controllers
                 .OrderBy(u => u.Name)
                     .ThenBy(u => u.Surname)
                 .Select(u => new ApplicationUserDTO(
-                    u.Id, 
-                    u.Name, 
-                    u.Surname, 
-                    u.Age, 
-                    u.UserName, 
+                    u.Id,
+                    u.Name,
+                    u.Surname,
+                    u.Age,
+                    u.UserName,
                     u.PhoneNumber,
                     u.InterestedIn.Count > 0
                         ? string.Join(", ", u.InterestedIn
@@ -57,22 +57,19 @@ namespace AppForSEII.API.Controllers
         [ProducesResponseType(typeof(IList<ApplicationUserDTO>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUsersForTeam(string? sport, int? age)
         {
-            
             IList<ApplicationUserDTO> userDTOs = await _context.ApplicationUsers
-                .Include(u => u.InterestedIn)
-                    .ThenInclude(i => i.Sport)
-                .Where(u => 
-                    (age == null || u.Age == age) && 
-                    (sport == null || (u.InterestedIn != null && u.InterestedIn.Any(i => i.Sport != null && i.Sport.Name == sport)))
-                )
+                .AsNoTracking()
+                .Where(u =>
+                    (age == null || u.Age == age) &&
+                    (sport == null || u.InterestedIn.Any(i => i.Sport != null && i.Sport.Name == sport)))
                 .OrderBy(u => u.Name)
                     .ThenBy(u => u.Surname)
                 .Select(u => new ApplicationUserDTO(
-                    u.Id, 
-                    u.Name, 
-                    u.Surname, 
-                    u.Age, 
-                    u.UserName, 
+                    u.Id,
+                    u.Name,
+                    u.Surname,
+                    u.Age,
+                    u.UserName,
                     u.PhoneNumber
                 ))
                 .ToListAsync();

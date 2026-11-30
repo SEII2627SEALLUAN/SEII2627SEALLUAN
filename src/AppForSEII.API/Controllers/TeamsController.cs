@@ -94,8 +94,8 @@ namespace AppForSEII.API.Controllers
                     t.Sport!.Name,
                     t.TeamInvitations!
                         .Select(ti => new TeamInvitationDTO(
-                            ti.ApplicationUser!.UserName ?? "Unknown", 
-                            ti.ApplicationUser!.Name ?? "Unknown",     
+                            ti.ApplicationUser!.Name ?? "Unknown", 
+                            ti.ApplicationUser!.Surname ?? "Unknown",     
                             ti.ApplicationUser!.Age,                   
                             ti.InvitationMessage ?? string.Empty       
                         )).ToList()
