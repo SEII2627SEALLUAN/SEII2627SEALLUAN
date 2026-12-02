@@ -3,6 +3,7 @@
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
 @inject IAppForSEIIAPIClient apiservice 
+@inject NavigationManager navigation
 @inject PurchaseStateContainer purchaseState
 @* @attribute [Authorize]  *@
 
@@ -33,7 +34,8 @@
     </div>
     <div class="col-md-auto">
         <button @onclick="BrowseItems" type="button" class="btn btn-warning" id="BrowseItems">
-            Search
+            <button @onclick="goToCreatePurchase" type="button" class="btn btn-warning" id="BrowseItems">
+            Confirm
         </button>
     </div>
     </div>
@@ -176,5 +178,10 @@ else
     private void SelectItem(ItemDTO item)
     {
         purchaseState.AddItemToPurchase(item);
+    }
+    private void goToCreatePurchase()
+    {
+        if (purchaseState.Purchase.PurchaseItems.Any())
+        navigation.NavigateTo("/purchases/createpurchase");
     }
 }
