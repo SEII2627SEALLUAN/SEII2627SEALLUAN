@@ -204,9 +204,9 @@
 
         try
         {
-            await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
+            PurchaseDetailDTO? resultingPurchase = await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
             purchaseState.PurchaseProcessed();
-            Navigation.NavigateTo("/");
+            Navigation.NavigateTo($"/games/getpurchase?PurchaseID={resultingPurchase}");
         }
         catch (ApiException ex)
         {
