@@ -8,6 +8,7 @@
 @inject NavigationManager navigation
 @implements IDisposable
 @* @attribute [Authorize] *@
+@using AppForSEII.Web.Components.Shared
 
 <h2>Create the Game</h2>  
 @if (errorMessage != null)
@@ -22,7 +23,7 @@
 } 
 else
 {
-  <EditForm EditContext="editContext" OnValidSubmit="SubmitGame">
+  <EditForm EditContext="editContext" OnValidSubmit="OpenDialog">
   <DataAnnotationsValidator />
   <ValidationSummary />    
     <div class="mb-3">
@@ -62,6 +63,10 @@ else
 
     <button type="submit" class="btn btn-warning">Submit</button>
   </EditForm>
+  @if (showDialog)
+  {
+    <Dialog Caption="Create game" Message="Are you sure you want to create the game?" Type="Dialog.Category.SaveNot" OnClose="OnDialogClosed"/>
+  }
 }
 
 @code {
@@ -71,6 +76,17 @@ else
   private TimeOnly? gameTime;
   private EditContext editContext = default!;
   private ValidationMessageStore messageStore = default!;
+  private bool showDialog = false;
+  private void OpenDialog() => showDialog = true;
+
+  private async Task OnDialogClosed(bool confirmed)
+  {
+    showDialog = false;
+    if (confirmed)
+    {
+      await SubmitGame();
+    }
+  }
 
   protected override void OnInitialized()
   {
@@ -90,11 +106,12 @@ else
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Name)), "The game name is required");
     }
 
+    /*
     if (String.IsNullOrWhiteSpace(gameState.Game.Place))
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Place)), "The location is required");
     }
-
+    */
     if (startDate == null || gameTime == null)
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Date)), "The date and the time are required.");
@@ -114,6 +131,12 @@ else
       if (msg.Length < 11 || msg.Length > 200 || !msg.StartsWith("Dear Team,")) {
         messageStore.Add(new FieldIdentifier(invitation, nameof(invitation.Message)),"The message must start with \"Dear Team,\" and have between 11 and 200 characters.");
       }
+
+    }
+
+    if (gameState.Game.Place.Length < 6 || gameState.Game.Place.Length > 50)
+    {
+      messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Place)), "The place must have between 6 and 50 characters.");
 
     }
 
