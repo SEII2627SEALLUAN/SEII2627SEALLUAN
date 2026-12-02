@@ -10,8 +10,7 @@
 <div class="row g-2 align-items-end mb-4 pb-3 border-bottom">
     <div class="col-md-4">
         <label for="sport" class="form-label">ID of the purchase</label>
-        <input type="text" class="form-control" id="sport"
-               placeholder="e.g. 1" @bind="purchaseId"/>
+        <input type="text" class="form-control" id="sport" placeholder="e.g. 1" @bind="purchaseId" />
     </div>
     <div class="col-md-auto">
         <button type="button" class="btn btn-warning" id="SearchTeams" @onclick="ObtainPurchase">
@@ -23,7 +22,7 @@
 {
     <div class="alert alert-danger">@errorMessage</div>
 }
-@if(showDetails && purchase != null)
+@if (showDetails && purchase != null)
 {
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle" id="purchaseTable">
@@ -65,7 +64,7 @@
                     <th>Sport</th>
                     <th>Request Message</th>
                 </tr>
-                @foreach(var purchaseItem in purchase.PurchaseItems)
+                @foreach (var purchaseItem in purchase.PurchaseItems)
                 {
                     <tr>
                         <td>purchaseItem.Name</td>
@@ -89,7 +88,7 @@
     public int? purchaseIdUrl { get; set; }
 
     private int purchaseId;
-    private PurchaseDetailDTO? purchase = new PurchaseDetailDTO(); 
+    private PurchaseDetailDTO? purchase = new PurchaseDetailDTO();
     private bool showDetails = false;
     private string? errorMessage;
 
@@ -98,7 +97,7 @@
         if (purchaseIdUrl.HasValue)
         {
             purchaseId = purchaseIdUrl.Value;
-            await ObtainPurchase();             
+            await ObtainPurchase();
         }
     }
 
