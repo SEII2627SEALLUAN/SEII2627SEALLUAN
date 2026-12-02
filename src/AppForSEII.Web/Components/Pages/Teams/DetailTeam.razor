@@ -1,0 +1,118 @@
+@page "/teams/detailteam"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAppForSEIIAPIClient apiservice
+
+@* @attribute [Authorize] *@
+
+<div class="container my-4">
+    <h1>Team Details</h1>
+
+    @if (team is null)
+    {
+        <div class="alert alert-danger" role="alert" id="ErrorsShown">
+            @error
+        </div>
+    }
+    else
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">
+                    Team @team.Name
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <strong>Team Name:</strong>
+                        <div id="TeamName">@team.Name</div>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Sport:</strong>
+                        <div id="SportName">@team.SportName</div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Age Range:</strong>
+                        <div id="AgeRange">@team.MinAge - @team.MaxAge</div>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Captain (Name and Surname):</strong>
+                        <div id="CaptainNameSurname">@team.CaptainName @team.CaptainSurname</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Invited Players</h5>
+            </div>
+            <div class="card-body">
+                @if (team.TeamInvitations is null || !team.TeamInvitations.Any())
+                {
+                    <p class="text-muted mb-0" id="NoInvitedPlayers">No invited players.</p>
+                }
+                else
+                {
+                    <table class="table table-striped" id="InvitedPlayers">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Surname</th>
+                                <th scope="col">Age</th>
+                                <th scope="col">Invitation Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var invitation in team.TeamInvitations)
+                            {
+                                <tr id="player_@invitation.UserName">
+                                    <td>@invitation.UserName</td>
+                                    <td>@invitation.UserSurname</td>
+                                    <td>@invitation.UserAge</td>
+                                    <td>@invitation.InvitationMessage</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int TeamID { get; set; }
+
+    private TeamDTO? team;
+    private string error = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            _ = user;
+        }
+
+        try
+        {
+            team = await apiservice.GetTeamAsync(TeamID);
+        }
+        catch (ApiException)
+        {
+            team = null;
+            error = $"Error! There is no team with id={TeamID}.";
+        }
+    }
+}
