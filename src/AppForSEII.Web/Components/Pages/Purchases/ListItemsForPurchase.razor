@@ -55,7 +55,7 @@ else if (Items == null || !Items.Any())
 }
 else
 {
-  <h3>items</h3>
+  <h3>Items</h3>
   <div class="accordion" id="accordionExample">
     @foreach(var item in Items)
     {
@@ -106,7 +106,7 @@ else
 
 }
 <div class="mt-5">
-    <h4>Selected items (@purchaseState.Purchase.PurchaseItems.Count)</h4>
+    <h4>Selected (@purchaseState.Purchase.PurchaseItems.Count)</h4>
 
     @if (!purchaseState.Purchase.PurchaseItems.Any())
     {

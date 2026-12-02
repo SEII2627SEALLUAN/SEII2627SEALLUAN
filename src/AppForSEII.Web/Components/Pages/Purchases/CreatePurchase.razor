@@ -11,11 +11,6 @@
 
     <h4>Delivery details</h4>
     <div class="mb-3">
-        <label for="customerName" class="form-label">Name and Surname</label>
-        <input class="form-control" id="customerName"
-               @bind="purchaseState.Purchase.CustomerNameSurname" />
-    </div>
-    <div class="mb-3">
         <label for="street" class="form-label">Street</label>
         <input class="form-control" id="street"
                placeholder="min. 3 characters"
@@ -65,6 +60,43 @@
                @bind="purchaseState.Purchase.Wrapped" />
         <label class="form-check-label" for="wrapped">Wrap as gift</label>
     </div>
+
+    <h4>Items to purchase</h4>
+    @if (!purchaseState.Purchase.PurchaseItems.Any())
+    {
+        <div class="alert alert-warning">
+            No items selected. Add items before finishing.
+            //back to previous? unreachable        
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pi in purchaseState.Purchase.PurchaseItems)
+                {
+                    <tr>
+                        <td>@pi.Name</td>
+                        <td>@pi.Price.ToString("0.00")</td>
+                        <td>
+                            <input type="number" min="1" class="form-control"
+                                   style="width: 90px" @bind="pi.Quantity" />
+                        </td>
+                        <td>@((pi.Price * pi.Quantity).ToString("0.00"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <h5>Total: @purchaseState.TotalPrice.ToString("0.00")</h5>
+    }
 
     <button type="submit" class="btn btn-warning"
             disabled="@(!purchaseState.Purchase.PurchaseItems.Any())">
