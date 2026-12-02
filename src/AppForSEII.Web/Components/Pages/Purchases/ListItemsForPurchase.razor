@@ -34,8 +34,7 @@
     </div>
     <div class="col-md-auto">
         <button @onclick="BrowseItems" type="button" class="btn btn-warning" id="BrowseItems">
-            <button @onclick="goToCreatePurchase" type="button" class="btn btn-warning" id="BrowseItems">
-            Confirm
+            Browse
         </button>
     </div>
     </div>
@@ -146,9 +145,12 @@ else
                     }
                 </tbody>
             </table>
-            <button @onclick="BrowseItems" type="button" class="btn btn-warning" id="BrowseItems">
-                Confirm
-            </button>
+            <div class="col-md-auto">
+                <button @onclick="goToCreatePurchase" type="button"
+                    class="btn btn-warning" id="ConfirmPurchase">
+                    Go to checkout
+                </button>
+            </div>
         </div>
     }
 </div>

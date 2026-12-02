@@ -1,4 +1,101 @@
+@page "/purchases/createpurchase"
+@using AppForSEII.Web.API
+@inject IAppForSEIIAPIClient apiservice
+@inject PurchaseStateContainer purchaseState
+@inject NavigationManager Navigation
 @* @attribute [Authorize] *@
+
+<h2>Finishing Purchase</h2>
+
+<form @onsubmit="SubmitPurchase" @onsubmit:preventDefault>
+
+    <h4>Delivery details</h4>
+    <div class="mb-3">
+        <label for="customerName" class="form-label">Name and Surname</label>
+        <input class="form-control" id="customerName"
+               @bind="purchaseState.Purchase.CustomerNameSurname" />
+    </div>
+    <div class="mb-3">
+        <label for="street" class="form-label">Street</label>
+        <input class="form-control" id="street"
+               placeholder="min. 3 characters"
+               @bind="purchaseState.Purchase.Street" />
+    </div>
+    <div class="mb-3">
+        <label for="city" class="form-label">City</label>
+        <input class="form-control" id="city"
+               placeholder="min. 3 characters"
+               @bind="purchaseState.Purchase.City" />
+    </div>
+    <div class="mb-3">
+        <label for="province" class="form-label">Province</label>
+        <input class="form-control" id="province"
+               placeholder="min. 3 characters"
+               @bind="purchaseState.Purchase.Province" />
+    </div>
+
+    <h4>Payment details</h4>
+    <div class="mb-3">
+        <label for="creditCard" class="form-label">Credit Card Number</label>
+        <input class="form-control" id="creditCard"
+               placeholder="1234-6789-1234-6789"
+               @bind="purchaseState.Purchase.CreditCardNumber" />
+    </div>
+    <div class="mb-3">
+        <label for="ccv" class="form-label">CCV</label>
+        <input class="form-control" id="ccv"
+               placeholder="123"
+               @bind="purchaseState.Purchase.Ccv" />
+    </div>
+    <div class="mb-3">
+        <label for="expirationDate" class="form-label">Expiration Date</label>
+        <input class="form-control" id="expirationDate"
+               placeholder="MM/YY"
+               @bind="purchaseState.Purchase.ExpirationDate" />
+    </div>
+
+    <h4>Optional</h4>
+    <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control" id="description"
+                  @bind="purchaseState.Purchase.PurchaseDescription"></textarea>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="wrapped"
+               @bind="purchaseState.Purchase.Wrapped" />
+        <label class="form-check-label" for="wrapped">Wrap as gift</label>
+    </div>
+
+    <button type="submit" class="btn btn-warning"
+            disabled="@(!purchaseState.Purchase.PurchaseItems.Any())">
+        Submit
+    </button>
+</form>
+
 @code {
-    
+    private string? errorMessage;
+
+    protected override void OnInitialized()
+    {
+        // The API needs a registered user. Seed ships peter@uclm.es as Customer.
+        if (string.IsNullOrWhiteSpace(purchaseState.Purchase.CustomerUserName)
+            || purchaseState.Purchase.CustomerUserName == "peter.jackson@uclm.es")
+        {
+            purchaseState.Purchase.CustomerUserName = "peter@uclm.es";
+        }
+    }
+
+    private async Task SubmitPurchase()
+    {
+        try
+        {
+            await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
+            purchaseState.PurchaseProcessed();
+            Navigation.NavigateTo("/");
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = "Purchase failed: " + ex.Message;
+        }
+    }
 }
