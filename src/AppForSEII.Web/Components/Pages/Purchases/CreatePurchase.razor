@@ -200,17 +200,29 @@
     private async Task SubmitPurchase()
     {
         if (!Validate())
+            Console.WriteLine($"You fool");
             return;
 
         try
         {
-            PurchaseDetailDTO? resultingPurchase = await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
+            var created = await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
+            Console.WriteLine($"SUCCESS: purchase id = {created?.Id}");
             purchaseState.PurchaseProcessed();
-            Navigation.NavigateTo($"/games/getpurchase?PurchaseID={resultingPurchase}");
+            Navigation.NavigateTo($"/purchases/getpurchase?PurchaseID={created.Id}");
         }
         catch (ApiException ex)
         {
-            errorMessage = "Purchase failed: " + ex.Message;
+            errorMessage = $"API error {ex.StatusCode}: {ex.Message}";
         }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = $"Cannot reach API: {ex.Message}";
+        }
+        
+        catch (Exception ex)   // ← catch everything else, including JsonSerializationException
+        {
+            errorMessage = $"{ex.GetType().Name}: {ex.Message}";
+        }
+
     }
 }

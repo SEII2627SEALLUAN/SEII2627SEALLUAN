@@ -31,7 +31,7 @@ namespace AppForSEII.API.Controllers
                  .Include(p => p.PurchaseItems) //join table PurchaseItems
                     .ThenInclude(pi => pi.Item) //then join table Item
                         .ThenInclude(s => s.Sport) //then join table Sport, NAME IS REQUIRED TO DISPLAY
-             .Select(p => new PurchaseDetailDTO(p.User.Name, p.User.Surname, p.PurchaseDate, p.PurchaseDescription, p.Wrapped, p.TotalPrice,
+             .Select(p => new PurchaseDetailDTO(p.Id, p.User.Name, p.User.Surname, p.PurchaseDate, p.PurchaseDescription, p.Wrapped, p.TotalPrice,
                     p.PurchaseItems
                     .Select(pi => new PurchaseItemDTO(
                         pi.Item.Name,
@@ -140,7 +140,7 @@ namespace AppForSEII.API.Controllers
             }
 
             //it returns purchaseDetail
-            var purchaseDetail = new PurchaseDetailDTO(purchase.User.Name, //create with data, mainly from added purchase
+            var purchaseDetail = new PurchaseDetailDTO(purchase.Id, purchase.User.Name, //create with data, mainly from added purchase
             purchase.User.Surname,
             DateTime.Now,
             purchase.PurchaseDescription,

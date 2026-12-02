@@ -114,7 +114,7 @@ namespace AppForSEII.UT.PurchasesController_test
                 },
                 "Birthday present for my son", false);
             //we expect this
-            var expectedPurchaseDetailDTO = new PurchaseDetailDTO("Elena","Navarro", DateTime.Now, "Birthday present for my son", false,
+            var expectedPurchaseDetailDTO = new PurchaseDetailDTO(0, "Elena","Navarro", DateTime.Now, "Birthday present for my son", false,
                 50,                                  // 25 * 2
                 new List<PurchaseItemDTO>() {
                     new PurchaseItemDTO(_item1Name, 18, Gender.Other, 25, "M", 2, _sport1Name)
