@@ -111,28 +111,32 @@
             purchase = await apiservice.GetPurchaseAsync(purchaseId);
             showDetails = purchase != null;
         }
-        catch (ApiException ex) when (ex.StatusCode != 404)
+        catch (ApiException ex) when (ex.StatusCode != 404) //the problem isn't not found, from API
         {
             purchase = null;
             errorMessage = $"API error {ex.StatusCode}: {ex.Message}";
             Console.WriteLine($"[getpurchase] {ex.StatusCode}: {ex.Message}");
         }
-        catch (ApiException ex) when (ex.StatusCode == 404)
+        catch (ApiException ex) when (ex.StatusCode == 404) //404 API, normal enough
         {
             purchase = null;
             errorMessage = $"purchase with id {purchaseId} not found.";
         }
-        catch (ApiException)
+        catch (ApiException) //API general
         {
             purchase = null;
             errorMessage = "The API returned an error. Please try again.";
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException) //Connection Http
         {
             purchase = null;
             errorMessage = "The API is not reachable.";
         }
-        
+        catch (Exception) //general last one
+        {
+            purchase = null;
+            errorMessage = "An unknown error has occured.";
+        }
     }
 
 }

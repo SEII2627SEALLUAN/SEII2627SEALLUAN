@@ -111,6 +111,11 @@
         <h5>Total: @purchaseState.TotalPrice.ToString("0.00")</h5>
     }
 
+    @if (purchaseItemsError != null)
+    {
+        <div class="text-danger small">@purchaseItemsError</div>
+    }
+
     <button type="submit" class="btn btn-warning" disabled="@(!purchaseState.Purchase.PurchaseItems.Any())">
         Submit
     </button>
@@ -118,14 +123,14 @@
 
 @code {
     private string? errorMessage;
-
+    private string? purchaseItemsError;
     private string? streetError;
     private string? cityError;
     private string? provinceError;
     private string? creditCardError;
     private string? ccvError;
     private string? expirationDateError;
-
+    
     protected override void OnInitialized()
     { //this will change once authorized is taken into account
         if (string.IsNullOrWhiteSpace(purchaseState.Purchase.CustomerUserName)
@@ -147,7 +152,7 @@
         creditCardError = null;
         ccvError = null;
         expirationDateError = null;
-
+        purchaseItemsError = null;
         bool ok = true;
 
         var street = purchaseState.Purchase.Street;
@@ -222,24 +227,22 @@
             errorMessage = $"Purchase created but response unreadable. {trace}";
             Console.WriteLine($"[create] {errorMessage}");
         }
-        catch (ApiException<ValidationProblemDetails> ex)
+        catch (ApiException<ValidationProblemDetails> ex) //validation, PurchaseItems kind. Get many with SelectMany
         {
-            var details = string.Join(" | ",
-                ex.Result.Errors.SelectMany(kv => kv.Value.Select(v => $"{kv.Key}: {v}")));
-            errorMessage = $"API validation failed — {details}";
-            Console.WriteLine($"[create] {errorMessage}");
+            purchaseItemsError = string.Join(" | ", ex.Result.Errors.SelectMany(kv => kv.Value));
+            Console.WriteLine($"[create] {purchaseItemsError}");
         }
-        catch (ApiException ex)
+        catch (ApiException ex) //general error catch from API
         {
             errorMessage = $"API error {ex.StatusCode}: {ex.Message}";
             Console.WriteLine($"[create] ApiException: {errorMessage}");
         }
-        catch (HttpRequestException ex)
+        catch (HttpRequestException ex) //from requests as name implies
         {
             errorMessage = $"Cannot reach API: {ex.Message}";
             Console.WriteLine($"[create] HttpRequestException: {errorMessage}");
         }
-        catch (Exception ex)
+        catch (Exception ex) //any others, wider than just API
         {
             errorMessage = $"{ex.GetType().Name}: {ex.Message}";
             Console.WriteLine($"[create] {ex.GetType().Name}: {errorMessage}");
