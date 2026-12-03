@@ -14,7 +14,7 @@ public class PurchaseDetailDTO //returned in the details, for example GetPurchas
     public IList<PurchaseItemDTO> PurchaseItems { get; set; }
     public PurchaseDetailDTO(int id, string customerName, string customerSurname, DateTime purchaseDate, string description, bool wrapped, double totalPrice, IList<PurchaseItemDTO> purchaseItems)
     {
-        Id = Id;
+        Id = id;
         CustomerName = customerName;
         CustomerSurname = customerSurname;
         PurchaseDate = purchaseDate;

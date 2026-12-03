@@ -67,12 +67,12 @@
                 @foreach (var purchaseItem in purchase.PurchaseItems)
                 {
                     <tr>
-                        <td>purchaseItem.Name</td>
-                        <td>purchaseItem.RecommendedAge</td>
-                        <td>purchaseItem.Gender</td>
-                        <td>purchaseItem.Price</td>
-                        <td>purchaseItem.Size</td>
-                        <td>purchaseItem.Quantity</td>
+                        <td>@purchaseItem.Name</td>
+                        <td>@purchaseItem.RecommendedAge</td>
+                        <td>@purchaseItem.Gender</td>
+                        <td>@purchaseItem.Price</td>
+                        <td>@purchaseItem.Size</td>
+                        <td>@purchaseItem.Quantity</td>
                     </tr>
                 }
             </table>
@@ -109,6 +109,12 @@
         {
             purchase = await apiservice.GetPurchaseAsync(purchaseId);
             showDetails = purchase != null;
+        }
+        catch (ApiException ex) when (ex.StatusCode != 404)
+        {
+            purchase = null;
+            errorMessage = $"API error {ex.StatusCode}: {ex.Message}";
+            Console.WriteLine($"[getpurchase] {ex.StatusCode}: {ex.Message}");
         }
         catch (ApiException ex) when (ex.StatusCode == 404)
         {

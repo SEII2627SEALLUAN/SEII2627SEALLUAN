@@ -151,7 +151,7 @@ namespace AppForSEII.API.Controllers
                     return new PurchaseItemDTO( //classic PurchaseItemDTO to properly store
                         db.Name,
                         db.RecommendedAge,
-                        db.Gender,
+                        db.Gender ?? Gender.Other,
                         db.Price,
                         db.Size,
                         pi.Quantity,

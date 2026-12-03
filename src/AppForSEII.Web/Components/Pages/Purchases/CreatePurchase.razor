@@ -140,15 +140,13 @@
 
     private bool Validate()
     {
-        // reset
+        //reset
         streetError = null;
         cityError = null;
         provinceError = null;
         creditCardError = null;
         ccvError = null;
         expirationDateError = null;
-
-        var items = purchaseState.Purchase.PurchaseItems;
 
         bool ok = true;
 
@@ -200,28 +198,52 @@
     private async Task SubmitPurchase()
     {
         if (!Validate())
+        {
             Console.WriteLine($"You fool");
-            return;
-
+            return;    
+        }
         try
         {
+            Console.WriteLine($"Let's await!");
             var created = await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
             Console.WriteLine($"SUCCESS: purchase id = {created?.Id}");
             purchaseState.PurchaseProcessed();
             Navigation.NavigateTo($"/purchases/getpurchase?PurchaseID={created.Id}");
         }
+        catch (ApiException ex) when (ex.StatusCode == 201)
+        {
+            // 201 means the server accepted it — the problem is deserialization of the response
+            var inner = ex.InnerException;
+            var trace = "";
+            while (inner is not null)
+            {
+                trace += $"\n  → {inner.GetType().Name}: {inner.Message}";
+                inner = inner.InnerException;
+            }
+            errorMessage = $"Purchase created but response unreadable. {trace}";
+            Console.WriteLine($"[create] {errorMessage}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            var details = string.Join(" | ",
+                ex.Result.Errors.SelectMany(kv => kv.Value.Select(v => $"{kv.Key}: {v}")));
+            errorMessage = $"API validation failed — {details}";
+            Console.WriteLine($"[create] {errorMessage}");
+        }
         catch (ApiException ex)
         {
             errorMessage = $"API error {ex.StatusCode}: {ex.Message}";
+            Console.WriteLine($"[create] ApiException: {errorMessage}");
         }
         catch (HttpRequestException ex)
         {
             errorMessage = $"Cannot reach API: {ex.Message}";
+            Console.WriteLine($"[create] HttpRequestException: {errorMessage}");
         }
-        
-        catch (Exception ex)   // ← catch everything else, including JsonSerializationException
+        catch (Exception ex)
         {
             errorMessage = $"{ex.GetType().Name}: {ex.Message}";
+            Console.WriteLine($"[create] {ex.GetType().Name}: {errorMessage}");
         }
 
     }
