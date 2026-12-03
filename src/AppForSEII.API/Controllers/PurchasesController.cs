@@ -36,7 +36,7 @@ namespace AppForSEII.API.Controllers
                     .Select(pi => new PurchaseItemDTO(
                         pi.Item.Name,
                         pi.Item.RecommendedAge,
-                        pi.Item.Gender,
+                        pi.Item.Gender ?? Gender.Other,
                         pi.Price,    
                         pi.Item.Size,
                         pi.Quantity,
