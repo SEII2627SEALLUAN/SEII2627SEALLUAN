@@ -5,6 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 using AppForSEII.UIT.Shared;
 using OpenQA.Selenium;
+using Xunit;
+using Xunit.Abstractions;
 
 namespace AppForSEII.UIT.CreateTeam
 {
@@ -12,10 +14,15 @@ namespace AppForSEII.UIT.CreateTeam
     {
         private ListUsersForTeam_PO _listUsersForTeam_PO;
 
-        private const string userName1 = "Peter";
-        private const string userSurname1 = "Garcia";
-        private const string userAge1 = "22";
-        private const string userSports1 = "Soccer (Intermediate)";
+        private const string userName1 = "Elena";
+        private const string userSurname1 = "Navarro Martínez";
+        private const string userAge1 = "41";
+        private const string userSkill1 = "-";
+
+        private const string userName2 = "Peter";
+        private const string userSurname2 = "Jackson";
+        private const string userAge2 = "28";
+        private const string userSkill2 = "-";
 
         public UCCreateTeam_UIT(ITestOutputHelper output) : base(output)
         {
@@ -30,8 +37,10 @@ namespace AppForSEII.UIT.CreateTeam
         private void InitialStepsForCreateTeam()
         {
             Precondition_perform_login();
-            _listUsersForTeam_PO.WaitForBeingVisible(By.Id("CreateTeam"));
-            _driver.FindElement(By.Id("CreateTeam")).Click();
+            var creatingTeamBy = By.Id("CreatingTeam");
+            _listUsersForTeam_PO.WaitForBeingVisible(creatingTeamBy);
+            System.Threading.Thread.Sleep(500);
+            _driver.FindElement(creatingTeamBy).Click();
         }
 
         [Fact]
@@ -42,7 +51,8 @@ namespace AppForSEII.UIT.CreateTeam
             InitialStepsForCreateTeam();
             var expectedUsers = new List<string[]>
             {
-                new string[] { userName1, userSurname1, userAge1, userSports1 },
+                new string[] { userName1, userSurname1, userAge1, userSkill1 },
+                new string[] { userName2, userSurname2, userAge2, userSkill2 },
             };
 
             // Act
