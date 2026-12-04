@@ -4,6 +4,7 @@ using AppForSEII.API.DTOS.PurchaseDTOS;
 
 public class PurchaseDetailDTO //returned in the details, for example GetPurchase
 {
+    public int Id { get; set; }
     public string CustomerName { get; set; } //ask. From ApplicatuinUserDTO? Inside the method? 
     public string CustomerSurname { get; set; }
     public DateTime PurchaseDate { get; set; }
@@ -11,8 +12,9 @@ public class PurchaseDetailDTO //returned in the details, for example GetPurchas
     public bool Wrapped { get; set; }
     public double TotalPrice { get; set; }
     public IList<PurchaseItemDTO> PurchaseItems { get; set; }
-    public PurchaseDetailDTO(string customerName, string customerSurname, DateTime purchaseDate, string description, bool wrapped, double totalPrice, IList<PurchaseItemDTO> purchaseItems)
+    public PurchaseDetailDTO(int id, string customerName, string customerSurname, DateTime purchaseDate, string description, bool wrapped, double totalPrice, IList<PurchaseItemDTO> purchaseItems)
     {
+        Id = id;
         CustomerName = customerName;
         CustomerSurname = customerSurname;
         PurchaseDate = purchaseDate;

@@ -13,10 +13,10 @@ namespace AppForSEII.API.DTOS.PurchaseDTOS
         public PurchaseItemDTO(string name, int? recommendedAge, Gender? gender, decimal price, string size, int quantity, string sportName)
         {
             Name = name;
-            RecommendedAge = recommendedAge;
-            Gender = gender;
+            RecommendedAge = recommendedAge ?? 0;
+            Gender = gender ?? Models.Gender.Other;
             Price = price;
-            Size = size;
+            Size = size ?? "";
             Quantity = quantity;
             SportName = sportName;
         }
