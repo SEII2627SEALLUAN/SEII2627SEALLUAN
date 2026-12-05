@@ -121,6 +121,43 @@ namespace AppForSEII.UIT.Shared
 
         }
 
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_ModifySelectedTeams()
+        {
+            // Arrange
+            var expectedTeam = new List<string[]>
+            {
+                new string[] {teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName}
+            };
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.removeTeam(teamName2);
+
+            // Assert
+            Assert.True(selectTeamsForGame_PO.CheckResultTableSelected(expectedTeam));
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_TeamsFromDifferentSports()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.clearSportInput();
+            selectTeamsForGame_PO.SearchTeams(sportName3, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName3});
+
+            // Assert
+            Assert.True(selectTeamsForGame_PO.IsAlertDifferentSportShown());
+
+        }
 
     }
 }

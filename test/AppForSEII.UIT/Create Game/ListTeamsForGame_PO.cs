@@ -12,6 +12,7 @@ namespace AppForSEII.UIT.Shared
         private By availableTable = By.Id("availableTable");
         private By menuCreateGame = By.Id("CreateGame");
         private By noTeamsAlert = By.Id("noTeamsAlert");
+        private By alertSelectionError = By.Id("alertSelectionError");
 
         public void GoToPageFromMenu()
         {
@@ -67,6 +68,15 @@ namespace AppForSEII.UIT.Shared
             }
         }
 
+        public void removeTeam(string team)
+        {
+            var removeButton = By.Id("RemoveTeam_" + team.Replace(" ", ""));
+            WaitForBeingClickable(removeButton);
+            _driver.FindElement(removeButton).Click();
+            System.Threading.Thread.Sleep(500);
+        }
+        
+
         // Check the results 
         public bool CheckResultTable(List<string[]> expectedTeams)
         {
@@ -76,9 +86,24 @@ namespace AppForSEII.UIT.Shared
             return CheckBodyTable(expectedTeams, availableTable);
         }
 
+        public bool CheckResultTableSelected(List<string[]> expectedTeams)
+        {
+            return CheckBodyTable(expectedTeams, selectTable);
+        }
+
         public bool IsAlertNoTeamsShown()
         {
             return _driver.FindElements(noTeamsAlert).Count > 0;
+        }
+
+        public void clearSportInput()
+        {
+            _driver.FindElement(inputSport).Clear();
+        }
+
+        public bool IsAlertDifferentSportShown()
+        {
+            return _driver.FindElements(alertSelectionError).Count > 0 && _driver.FindElement(alertSelectionError).Text == "All invited teams must play the same sport.";
         }
 
         public bool IsConfirmButtonVisible()

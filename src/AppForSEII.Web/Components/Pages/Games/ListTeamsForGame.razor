@@ -56,7 +56,7 @@ else
   <h3>Teams</h3>
   @if (selectionError != null)
     {
-        <div class="alert alert-danger">@selectionError</div>
+        <div class="alert alert-danger" id="alertSelectionError">@selectionError</div>
     }
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle" id="availableTable">
@@ -170,6 +170,7 @@ else
                 <tbody>
                     @foreach (var invitation in gameState.Game.Invitations)
                     {
+                        var removeTeamId = invitation.Name.Replace(" ", "");
                         <tr>
                             <td>@invitation.Name</td>
                             <td>@invitation.CaptainName</td>
@@ -179,7 +180,7 @@ else
                             <td>@invitation.MaxAge</td>
                             <td>@invitation.SportName</td>
                             <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-danger" id="RemoveTeam_@invitation.Name" @onclick="() => gameState.RemoveTeamFromGame(invitation)">
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="RemoveTeam_@removeTeamId" @onclick="() => gameState.RemoveTeamFromGame(invitation)">
                                     Remove
                                 </button>
                             </td>
