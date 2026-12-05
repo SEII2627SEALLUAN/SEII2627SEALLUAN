@@ -9,7 +9,9 @@ namespace AppForSEII.UIT.Shared
         private By inputSearchTeams = By.Id("SearchTeams");
         private By confirmTeams = By.Id("confirmTeams");
         private By selectTable = By.Id("selectTable");
+        private By availableTable = By.Id("availableTable");
         private By menuCreateGame = By.Id("CreateGame");
+        private By noTeamsAlert = By.Id("noTeamsAlert");
 
         public void GoToPageFromMenu()
         {
@@ -63,14 +65,21 @@ namespace AppForSEII.UIT.Shared
         }
 
         // Check the results 
-        public bool CheckResultTable(string teamName, List<string[]> expectedTeams)
+        public bool CheckResultTable(List<string[]> expectedTeams)
         {
             // Use CheckBodyTable
-            var tableTitle = By.Id("Table_" + teamName.Replace(" ", ""));
-            OpenTeam(teamName);
-            return CheckBodyTable(expectedTeams, tableTitle);
+            // var tableTitle = By.Id("Table_" + teamName.Replace(" ", ""));
+            // OpenTeam(teamName);
+            return CheckBodyTable(expectedTeams, availableTable);
         }
 
+        public bool IsAlertNoTeamsShown()
+        {
+            return _driver.FindElements(noTeamsAlert).Count > 0;
+        }
+
+        /*
+        // Used for a previous version with accordion...
         public void OpenTeam(string teamName)
         {
             var accordionTitle = By.Id("Team_" + teamName.Replace(" ", ""));
@@ -79,6 +88,7 @@ namespace AppForSEII.UIT.Shared
             _driver.FindElement(accordionTitle).Click();
             WaitForBeingVisible(tableTitle);
         }
+        */
 
     }
 }

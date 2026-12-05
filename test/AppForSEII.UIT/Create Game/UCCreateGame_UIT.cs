@@ -13,6 +13,13 @@ namespace AppForSEII.UIT.Shared
         private const string minimumAge = "18";
         private const string maxAge = "40";
         private const string sportName = "Soccer";
+        private const string teamName2 = "Soccer Legends";
+        private const string captainName2 = "Elena";
+        private const string captainSurname2 = "Navarro Martínez";
+        private const string numberOfMembers2 = "12";
+        private const string minimumAge2 = "18";
+        private const string maxAge2 = "40";
+        private const string sportName2 = "Soccer";
 
         private ListTeamsForGame_PO selectTeamsForGame_PO;
         public UCCreateGame_UIT(ITestOutputHelper output) : base(output)
@@ -26,20 +33,42 @@ namespace AppForSEII.UIT.Shared
         }
 
         [Theory]
-        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, sportName, captainName)]
-        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, "", captainName)]
-        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, sportName, "")]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, sportName, captainName)]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, "", captainName)]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, sportName, "")]
+
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3_AF2_UC_filtering(string teamName, string captainName, string captainSurname, string numberOfMembers, string minimumAge, string maxAge, string sportName, string filterSport, string filterCaptain)
+        public void UC_3_AF2_UC_filtering(
+            string teamName, string captainName, string captainSurname, string numberOfMembers,
+            string minimumAge, string maxAge, string sportName,
+            string teamName2, string captainName2, string captainSurname2, string numberOfMembers2,
+            string minimumAge2, string maxAge2, string sportName2,
+            string filterSport, string filterCaptain)
         {
             // Arrange
+            var expectedTeams = new List<string[]> { 
+                new string[] {teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName}, 
+                new string[] {teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2}
+                };
+            
+            // Act
             Initial_step_opening_the_web_page();
             selectTeamsForGame_PO.GoToPageFromMenu();
-            var expectedTeams = new List<string[]> { new string[] {captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName}, };
-            // Act
             selectTeamsForGame_PO.SearchTeams(filterSport, filterCaptain);
             // Assert
-            Assert.True(selectTeamsForGame_PO.CheckResultTable(teamName, expectedTeams));
+            Assert.True(selectTeamsForGame_PO.CheckResultTable(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC3_AF1_NoTeamsAvailable()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "No such captain");
+
+            
         }
     }
 }

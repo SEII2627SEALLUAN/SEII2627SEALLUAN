@@ -47,7 +47,7 @@ else if (!searched)
 }
 else if (Teams == null || !Teams.Any())
 {
-  <div class="alert alert-warning">
+  <div class="alert alert-warning" id="noTeamsAlert">
         There are no teams available for the selected filters. Try a different sport or captain.
     </div>
 }
@@ -58,6 +58,42 @@ else
     {
         <div class="alert alert-danger">@selectionError</div>
     }
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle" id="availableTable">
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Captain Name</th>
+                    <th>Captain Surname</th>
+                    <th>Number of members</th>
+                    <th>Minimum Age</th>
+                    <th>Maximum Age</th>
+                    <th>Sport</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var team in Teams)
+                {
+                    <tr>
+                        <td>@team.Name</td>
+                        <td>@team.CaptainName</td>
+                        <td>@team.CaptainSurname</td>
+                        <td>@team.MaxMembers</td>
+                        <td>@team.MinAge</td>
+                        <td>@team.MaxAge</td>
+                        <td>@team.SportName</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-warning" id="SelectTeam_@team.Name" @onclick="() => SelectTeam(team)">
+                                Select
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    /*
   <div class="accordion" id="accordionExample">
     @foreach(var team in Teams)
     {
@@ -106,7 +142,7 @@ else
     }
     
   </div>
-
+    */
 }
 <div class="mt-5">
     <h4>Selected teams (@gameState.Game.Invitations.Count)</h4>
@@ -162,8 +198,8 @@ else
 @* 3. C# logic *@
 @code {
     private ICollection<TeamForGameDTO>? Teams { get; set; } = new List<TeamForGameDTO>();
-    private string? openTeam;
-    private void Toggle(string name) => openTeam = openTeam == name ? null : name;
+    // private string? openTeam;
+    // private void Toggle(string name) => openTeam = openTeam == name ? null : name;
     private string selectedSport = "";
     private string captainName = "";
     private string? errorMessage;
@@ -189,7 +225,6 @@ else
             searched = true;
         }
         StateHasChanged();
-        searched = true;
     }
 
     private void SelectTeam(TeamForGameDTO team)
