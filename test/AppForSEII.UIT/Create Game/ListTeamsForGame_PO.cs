@@ -7,7 +7,28 @@ namespace AppForSEII.UIT.Shared
         private By inputSport = By.Id("sport");
         private By inputCaptainName = By.Id("captainName");
         private By inputSearchTeams = By.Id("SearchTeams");
-        
+        private By confirmTeams = By.Id("confirmTeams");
+        private By selectTable = By.Id("selectTable");
+        private By menuCreateGame = By.Id("CreateGame");
+
+        public void GoToPageFromMenu()
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                try
+                {
+                    WaitForBeingClickable(menuCreateGame);
+                    _driver.FindElement(menuCreateGame).Click();
+                    break;
+                }
+                catch (StaleElementReferenceException)
+                {
+                    System.Threading.Thread.Sleep(500);
+                }
+            }
+            WaitForBeingVisible(inputSport);
+            System.Threading.Thread.Sleep(1500);   // deja que el circuito de Blazor se conecte
+        }
         public ListTeamsForGame_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
             
@@ -16,29 +37,47 @@ namespace AppForSEII.UIT.Shared
         public void SearchTeams(string sport, string captain)
         {
             WaitForBeingVisible(inputSport);
-            if (sport == "") sport="Soccer";
+            // if (sport == "") sport="Soccer";
             // Add click in the button search
             _driver.FindElement(inputSport).SendKeys(sport);
             _driver.FindElement(inputCaptainName).SendKeys(captain);
+            WaitForBeingClickable(inputSearchTeams);
             _driver.FindElement(inputSearchTeams).Click();
+            System.Threading.Thread.Sleep(2000);
+
         }
 
         // Clicking in the button confirm to go to the create game page
         public void navigateToCreate()
         {
-            
+            _driver.FindElement(confirmTeams).Click();
         }
 
-        public void selectingTeamsButton()
+        public void selectingTeamsButton(List<String> teamsNames)
         {
             // Add foreach every movie
+            foreach(string team in teamsNames)
+            {
+                
+            }
         }
 
         // Check the results 
-        public bool CheckResultTable()
+        public bool CheckResultTable(string teamName, List<string[]> expectedTeams)
         {
             // Use CheckBodyTable
-            return true;
+            var tableTitle = By.Id("Table_" + teamName.Replace(" ", ""));
+            OpenTeam(teamName);
+            return CheckBodyTable(expectedTeams, tableTitle);
+        }
+
+        public void OpenTeam(string teamName)
+        {
+            var accordionTitle = By.Id("Team_" + teamName.Replace(" ", ""));
+            var tableTitle = By.Id("Table_" + teamName.Replace(" ", ""));
+            WaitForBeingClickable(accordionTitle);
+            _driver.FindElement(accordionTitle).Click();
+            WaitForBeingVisible(tableTitle);
         }
 
     }

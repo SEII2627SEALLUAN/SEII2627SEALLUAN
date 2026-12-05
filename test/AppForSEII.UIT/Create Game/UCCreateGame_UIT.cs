@@ -1,3 +1,4 @@
+using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 using Microsoft.VisualStudio.TestPlatform.Utilities;
 
 namespace AppForSEII.UIT.Shared
@@ -5,6 +6,14 @@ namespace AppForSEII.UIT.Shared
 
     public class UCCreateGame_UIT:UC_UIT
     {
+        private const string teamName = "Soccer Stars";
+        private const string captainName = "Elena";
+        private const string captainSurname = "Navarro Martínez";
+        private const string numberOfMembers = "12";
+        private const string minimumAge = "18";
+        private const string maxAge = "40";
+        private const string sportName = "Soccer";
+
         private ListTeamsForGame_PO selectTeamsForGame_PO;
         public UCCreateGame_UIT(ITestOutputHelper output) : base(output)
         {
@@ -14,6 +23,23 @@ namespace AppForSEII.UIT.Shared
         private void PreconditionPerformLogin()
         {
             Perform_login("elena@uclm.es", "Password1234%");
+        }
+
+        [Theory]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, sportName, captainName)]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, "", captainName)]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, sportName, "")]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_AF2_UC_filtering(string teamName, string captainName, string captainSurname, string numberOfMembers, string minimumAge, string maxAge, string sportName, string filterSport, string filterCaptain)
+        {
+            // Arrange
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            var expectedTeams = new List<string[]> { new string[] {captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName}, };
+            // Act
+            selectTeamsForGame_PO.SearchTeams(filterSport, filterCaptain);
+            // Assert
+            Assert.True(selectTeamsForGame_PO.CheckResultTable(teamName, expectedTeams));
         }
     }
 }
