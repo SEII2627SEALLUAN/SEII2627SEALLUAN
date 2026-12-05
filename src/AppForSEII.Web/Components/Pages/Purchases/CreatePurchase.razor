@@ -1,0 +1,252 @@
+@page "/purchases/createpurchase"
+@using AppForSEII.Web.API
+@inject IAppForSEIIAPIClient apiservice
+@inject PurchaseStateContainer purchaseState
+@inject NavigationManager Navigation
+@* @attribute [Authorize] *@
+
+<h2>Finishing Purchase</h2>
+
+<form @onsubmit="SubmitPurchase" @onsubmit:preventDefault>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Delivery details</h4>
+            <div class="mb-3">
+                <label for="street" class="form-label">Street</label>
+                <input class="form-control" id="street" placeholder="min. 3 characters" @bind="purchaseState.Purchase.Street" />
+                @if (streetError != null)
+                {
+                    <div class="text-danger small">@streetError</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label for="city" class="form-label">City</label>
+                <input class="form-control" id="city" placeholder="min. 3 characters" @bind="purchaseState.Purchase.City" />
+                @if (cityError != null)
+                {
+                    <div class="text-danger small">@cityError</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label for="province" class="form-label">Province</label>
+                <input class="form-control" id="province" placeholder="min. 3 characters" @bind="purchaseState.Purchase.Province" />
+                @if (provinceError != null)
+                {
+                    <div class="text-danger small">@provinceError</div>
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h4>Payment details</h4>
+            <div class="mb-3">
+                <label for="creditCard" class="form-label">Credit Card Number</label>
+                <input class="form-control" id="creditCard" placeholder="1234-6789-1234-6789" @bind="purchaseState.Purchase.CreditCardNumber" />
+                @if (creditCardError != null)
+                {
+                    <div class="text-danger small">@creditCardError</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label for="ccv" class="form-label">CCV</label>
+                <input class="form-control" id="ccv" placeholder="123" @bind="purchaseState.Purchase.Ccv" />
+                @if (ccvError != null)
+                {
+                    <div class="text-danger small">@ccvError</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label for="expirationDate" class="form-label">Expiration Date</label>
+                <input class="form-control" id="expirationDate" placeholder="MM/YY" @bind="purchaseState.Purchase.ExpirationDate" />
+                @if (expirationDateError != null)
+                {
+                    <div class="text-danger small">@expirationDateError</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <h4>Optional</h4>
+    <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control" id="description" @bind="purchaseState.Purchase.PurchaseDescription"></textarea>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="wrapped" @bind="purchaseState.Purchase.Wrapped" />
+        <label class="form-check-label" for="wrapped">Wrap as gift</label>
+    </div>
+
+    <h4>Items to purchase</h4>
+    @if (!purchaseState.Purchase.PurchaseItems.Any())
+    {
+        <div class="alert alert-warning">
+            No items selected. Add items before finishing. @*unreachable unless refreshing *@
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pi in purchaseState.Purchase.PurchaseItems)
+                {
+                    <tr>
+                        <td>@pi.Name</td>
+                        <td>@pi.Price.ToString("0.00")</td>
+                        <td>
+                            <input type="number" min="1" class="form-control" style="width: 90px" @bind="pi.Quantity" />
+                        </td>
+                        <td>@((pi.Price * pi.Quantity).ToString("0.00"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <h5>Total: @purchaseState.TotalPrice.ToString("0.00")</h5>
+    }
+
+    @if (purchaseItemsError != null)
+    {
+        <div class="text-danger small">@purchaseItemsError</div>
+    }
+
+    <button type="submit" class="btn btn-warning" disabled="@(!purchaseState.Purchase.PurchaseItems.Any())">
+        Submit
+    </button>
+</form>
+
+@code {
+    private string? errorMessage;
+    private string? purchaseItemsError;
+    private string? streetError;
+    private string? cityError;
+    private string? provinceError;
+    private string? creditCardError;
+    private string? ccvError;
+    private string? expirationDateError;
+    
+    protected override void OnInitialized()
+    { //this will change once authorized is taken into account
+        if (string.IsNullOrWhiteSpace(purchaseState.Purchase.CustomerUserName)
+            || purchaseState.Purchase.CustomerUserName == "peter.jackson@uclm.es")
+        {
+            purchaseState.Purchase.CustomerUserName = "peter@uclm.es";
+        }
+        {
+            purchaseState.Purchase.CustomerNameSurname = "Peter Jackson";
+        }
+    }
+
+    private bool Validate()
+    {
+        //reset
+        streetError = null;
+        cityError = null;
+        provinceError = null;
+        creditCardError = null;
+        ccvError = null;
+        expirationDateError = null;
+        purchaseItemsError = null;
+        bool ok = true;
+
+        var street = purchaseState.Purchase.Street;
+        if (string.IsNullOrWhiteSpace(street) || street.Length < 3 || street.Length > 255)
+        {
+            streetError = "Street is required and must be between 3 and 255 characters.";
+            ok = false;
+        }
+
+        var city = purchaseState.Purchase.City;
+        if (string.IsNullOrWhiteSpace(city) || city.Length < 3 || city.Length > 255)
+        {
+            cityError = "City is required and must be between 3 and 255 characters.";
+            ok = false;
+        }
+
+        var province = purchaseState.Purchase.Province;
+        if (string.IsNullOrWhiteSpace(province) || province.Length < 3 || province.Length > 255)
+        {
+            provinceError = "Province is required and must be between 3 and 255 characters.";
+            ok = false;
+        }
+
+        var card = purchaseState.Purchase.CreditCardNumber;
+        if (string.IsNullOrEmpty(card) || card.Length != 20)
+        {
+            creditCardError = "Credit card number must be exactly 20 characters.";
+            ok = false;
+        }
+
+        var ccv = purchaseState.Purchase.Ccv;
+        if (string.IsNullOrEmpty(ccv) || ccv.Length != 3)
+        {
+            ccvError = "CCV must be exactly 3 characters.";
+            ok = false;
+        }
+
+        var exp = purchaseState.Purchase.ExpirationDate;
+        if (string.IsNullOrEmpty(exp) || exp.Length != 5)
+        {
+            expirationDateError = "Expiration date must be exactly 5 characters (MM/YY).";
+            ok = false;
+        }
+
+        return ok;
+    }
+
+    private async Task SubmitPurchase()
+    {
+        if (!Validate())
+        {
+            Console.WriteLine($"You fool");
+            return;    
+        }
+        try
+        {
+            Console.WriteLine($"Let's await!");
+            var created = await apiservice.CreatePurchaseAsync(purchaseState.Purchase);
+            Console.WriteLine($"SUCCESS: purchase id = {created?.Id}");
+            purchaseState.PurchaseProcessed();
+            Navigation.NavigateTo($"/purchases/getpurchase?PurchaseID={created.Id}");
+        }
+        catch (ApiException ex) when (ex.StatusCode == 201)
+        {
+            var inner = ex.InnerException;
+            var trace = "";
+            while (inner is not null)
+            {
+                trace += $"\n  → {inner.GetType().Name}: {inner.Message}";
+                inner = inner.InnerException;
+            }
+            errorMessage = $"Purchase created but response unreadable. {trace}";
+            Console.WriteLine($"[create] {errorMessage}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex) //validation, PurchaseItems kind. Get many with SelectMany
+        {
+            purchaseItemsError = string.Join(" | ", ex.Result.Errors.SelectMany(kv => kv.Value));
+            Console.WriteLine($"[create] {purchaseItemsError}");
+        }
+        catch (ApiException ex) //general error catch from API
+        {
+            errorMessage = $"API error {ex.StatusCode}: {ex.Message}";
+            Console.WriteLine($"[create] ApiException: {errorMessage}");
+        }
+        catch (HttpRequestException ex) //from requests as name implies
+        {
+            errorMessage = $"Cannot reach API: {ex.Message}";
+            Console.WriteLine($"[create] HttpRequestException: {errorMessage}");
+        }
+        catch (Exception ex) //any others, wider than just API
+        {
+            errorMessage = $"{ex.GetType().Name}: {ex.Message}";
+            Console.WriteLine($"[create] {ex.GetType().Name}: {errorMessage}");
+        }
+
+    }
+}
