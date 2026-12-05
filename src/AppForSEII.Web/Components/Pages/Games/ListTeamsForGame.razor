@@ -75,6 +75,7 @@ else
             <tbody>
                 @foreach(var team in Teams)
                 {
+                    var teamId = team.Name.Replace(" ", "");
                     <tr>
                         <td>@team.Name</td>
                         <td>@team.CaptainName</td>
@@ -84,7 +85,7 @@ else
                         <td>@team.MaxAge</td>
                         <td>@team.SportName</td>
                         <td>
-                            <button type="button" class="btn btn-sm btn-outline-warning" id="SelectTeam_@team.Name" @onclick="() => SelectTeam(team)">
+                            <button type="button" class="btn btn-sm btn-outline-warning" id="SelectTeam_@teamId" @onclick="() => SelectTeam(team)">
                                 Select
                             </button>
                         </td>

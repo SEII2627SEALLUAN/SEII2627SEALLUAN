@@ -60,7 +60,10 @@ namespace AppForSEII.UIT.Shared
             // Add foreach every movie
             foreach(string team in teamsNames)
             {
-                
+                var teamButton = By.Id("SelectTeam_" + team.Replace(" ", ""));
+                WaitForBeingClickable(teamButton);
+                _driver.FindElement(teamButton).Click();
+                System.Threading.Thread.Sleep(500);
             }
         }
 
@@ -76,6 +79,11 @@ namespace AppForSEII.UIT.Shared
         public bool IsAlertNoTeamsShown()
         {
             return _driver.FindElements(noTeamsAlert).Count > 0;
+        }
+
+        public bool IsConfirmButtonVisible()
+        {
+            return _driver.FindElements(confirmTeams).Count > 0;
         }
 
         /*

@@ -6,6 +6,7 @@ namespace AppForSEII.UIT.Shared
 
     public class UCCreateGame_UIT:UC_UIT
     {
+        // First team data
         private const string teamName = "Soccer Stars";
         private const string captainName = "Elena";
         private const string captainSurname = "Navarro Martínez";
@@ -13,6 +14,7 @@ namespace AppForSEII.UIT.Shared
         private const string minimumAge = "18";
         private const string maxAge = "40";
         private const string sportName = "Soccer";
+        // Second team data
         private const string teamName2 = "Soccer Legends";
         private const string captainName2 = "Elena";
         private const string captainSurname2 = "Navarro Martínez";
@@ -20,6 +22,14 @@ namespace AppForSEII.UIT.Shared
         private const string minimumAge2 = "18";
         private const string maxAge2 = "40";
         private const string sportName2 = "Soccer";
+        // Third team data
+        private const string teamName3 = "Basketball Legends";
+        private const string captainName3 = "Elena";
+        private const string captainSurname3 = "Navarro Martínez";
+        private const string numberOfMembers3 = "12";
+        private const string minimumAge3 = "18";
+        private const string maxAge3 = "40";
+        private const string sportName3 = "Basketball";
 
         private ListTeamsForGame_PO selectTeamsForGame_PO;
         public UCCreateGame_UIT(ITestOutputHelper output) : base(output)
@@ -68,7 +78,49 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.GoToPageFromMenu();
             selectTeamsForGame_PO.SearchTeams(sportName, "No such captain");
 
-            
+            Assert.True(selectTeamsForGame_PO.IsAlertNoTeamsShown());
+
         }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_AF2_UC_filteringBySport()
+        {
+            // Arrange
+            var expectedTeam = new List<string[]>
+            {
+                new string[] {teamName3, captainName3, captainSurname3, numberOfMembers3, minimumAge3, maxAge3, sportName3}
+            };
+
+            // Act 
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName3, "");
+
+            // Assert
+            Assert.True(selectTeamsForGame_PO.CheckResultTable(expectedTeam));
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_ConfirmAvailability()
+        {
+            // Act 
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            // Assert
+            Assert.False(selectTeamsForGame_PO.IsConfirmButtonVisible(), "Confirm button must be hidden");
+
+            // Act 2
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> { teamName });
+            _output.WriteLine(_driver.FindElement(By.TagName("body")).Text);
+            // Assert 2
+            Assert.True(selectTeamsForGame_PO.IsConfirmButtonVisible(), "Confirm button must be shown");
+
+
+        }
+
+
     }
 }
