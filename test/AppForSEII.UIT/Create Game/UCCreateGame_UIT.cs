@@ -1,0 +1,163 @@
+using Microsoft.VisualStudio.TestPlatform.ObjectModel;
+using Microsoft.VisualStudio.TestPlatform.Utilities;
+
+namespace AppForSEII.UIT.Shared
+{
+
+    public class UCCreateGame_UIT:UC_UIT
+    {
+        // First team data
+        private const string teamName = "Soccer Stars";
+        private const string captainName = "Elena";
+        private const string captainSurname = "Navarro Martínez";
+        private const string numberOfMembers = "12";
+        private const string minimumAge = "18";
+        private const string maxAge = "40";
+        private const string sportName = "Soccer";
+        // Second team data
+        private const string teamName2 = "Soccer Legends";
+        private const string captainName2 = "Elena";
+        private const string captainSurname2 = "Navarro Martínez";
+        private const string numberOfMembers2 = "12";
+        private const string minimumAge2 = "18";
+        private const string maxAge2 = "40";
+        private const string sportName2 = "Soccer";
+        // Third team data
+        private const string teamName3 = "Basketball Legends";
+        private const string captainName3 = "Elena";
+        private const string captainSurname3 = "Navarro Martínez";
+        private const string numberOfMembers3 = "12";
+        private const string minimumAge3 = "18";
+        private const string maxAge3 = "40";
+        private const string sportName3 = "Basketball";
+
+        private ListTeamsForGame_PO selectTeamsForGame_PO;
+        public UCCreateGame_UIT(ITestOutputHelper output) : base(output)
+        {
+            selectTeamsForGame_PO = new ListTeamsForGame_PO(_driver, output);
+        }
+
+        private void PreconditionPerformLogin()
+        {
+            Perform_login("elena@uclm.es", "Password1234%");
+        }
+
+        [Theory]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, sportName, captainName)]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, "", captainName)]
+        [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, sportName, "")]
+
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_AF2_UC_filtering(
+            string teamName, string captainName, string captainSurname, string numberOfMembers,
+            string minimumAge, string maxAge, string sportName,
+            string teamName2, string captainName2, string captainSurname2, string numberOfMembers2,
+            string minimumAge2, string maxAge2, string sportName2,
+            string filterSport, string filterCaptain)
+        {
+            // Arrange
+            var expectedTeams = new List<string[]> { 
+                new string[] {teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName}, 
+                new string[] {teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2}
+                };
+            
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(filterSport, filterCaptain);
+            // Assert
+            Assert.True(selectTeamsForGame_PO.CheckResultTable(expectedTeams));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC3_AF1_NoTeamsAvailable()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "No such captain");
+
+            Assert.True(selectTeamsForGame_PO.IsAlertNoTeamsShown());
+
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_AF2_UC_filteringBySport()
+        {
+            // Arrange
+            var expectedTeam = new List<string[]>
+            {
+                new string[] {teamName3, captainName3, captainSurname3, numberOfMembers3, minimumAge3, maxAge3, sportName3}
+            };
+
+            // Act 
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName3, "");
+
+            // Assert
+            Assert.True(selectTeamsForGame_PO.CheckResultTable(expectedTeam));
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_ConfirmAvailability()
+        {
+            // Act 
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            // Assert
+            Assert.False(selectTeamsForGame_PO.IsConfirmButtonVisible(), "Confirm button must be hidden");
+
+            // Act 2
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> { teamName });
+            _output.WriteLine(_driver.FindElement(By.TagName("body")).Text);
+            // Assert 2
+            Assert.True(selectTeamsForGame_PO.IsConfirmButtonVisible(), "Confirm button must be shown");
+
+
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_ModifySelectedTeams()
+        {
+            // Arrange
+            var expectedTeam = new List<string[]>
+            {
+                new string[] {teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName}
+            };
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.removeTeam(teamName2);
+
+            // Assert
+            Assert.True(selectTeamsForGame_PO.CheckResultTableSelected(expectedTeam));
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_TeamsFromDifferentSports()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.clearSportInput();
+            selectTeamsForGame_PO.SearchTeams(sportName3, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName3});
+
+            // Assert
+            Assert.True(selectTeamsForGame_PO.IsAlertDifferentSportShown());
+
+        }
+
+    }
+}
