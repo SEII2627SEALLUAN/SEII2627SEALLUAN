@@ -25,7 +25,9 @@ else
 {
   <EditForm EditContext="editContext" OnValidSubmit="OpenDialog">
   <DataAnnotationsValidator />
-  <ValidationSummary />    
+  <div id="ValidationErrors">
+    <ValidationSummary /> 
+  </div>
     <div class="mb-3">
       <label for="gameName" class="form-label">Name</label>
       <InputText id="gameName" class="form-control" @bind-Value="gameState.Game.Name"/>
@@ -61,7 +63,7 @@ else
         <ValidationMessage For="() => gameState.Game.Description" />
     </div>
 
-    <button type="submit" class="btn btn-warning">Submit</button>
+    <button type="submit" class="btn btn-warning" id="submitButton">Submit</button>
   </EditForm>
   @if (showDialog)
   {
@@ -133,8 +135,8 @@ else
       }
 
     }
-
-    if (gameState.Game.Place.Length < 6 || gameState.Game.Place.Length > 50)
+    var place = gameState.Game.Place?.Trim() ?? "";
+    if (place.Length < 6 || place.Length > 50)
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Place)), "The place must have between 6 and 50 characters.");
 

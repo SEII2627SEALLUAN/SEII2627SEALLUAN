@@ -30,7 +30,7 @@ namespace AppForSEII.UIT.Shared
                 }
             }
             WaitForBeingVisible(inputSport);
-            System.Threading.Thread.Sleep(1500);   // deja que el circuito de Blazor se conecte
+            System.Threading.Thread.Sleep(1500);
         }
         public ListTeamsForGame_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
@@ -53,6 +53,7 @@ namespace AppForSEII.UIT.Shared
         // Clicking in the button confirm to go to the create game page
         public void navigateToCreate()
         {
+            WaitForBeingClickable(confirmTeams);
             _driver.FindElement(confirmTeams).Click();
         }
 
@@ -64,7 +65,7 @@ namespace AppForSEII.UIT.Shared
                 var teamButton = By.Id("SelectTeam_" + team.Replace(" ", ""));
                 WaitForBeingClickable(teamButton);
                 _driver.FindElement(teamButton).Click();
-                System.Threading.Thread.Sleep(500);
+                WaitForBeingVisible(By.Id("confirmTeams"));
             }
         }
 
