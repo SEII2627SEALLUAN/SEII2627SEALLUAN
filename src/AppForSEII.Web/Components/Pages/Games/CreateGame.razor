@@ -29,6 +29,11 @@ else
     <ValidationSummary /> 
   </div>
     <div class="mb-3">
+      <label for="creatorUserName" class="form-label">Creator user name</label>
+      <InputText id="creatorUserName" class="form-control" @bind-Value="gameState.Game.CreatorUserName" />
+      <ValidationMessage For="() => gameState.Game.CreatorUserName" />
+    </div>
+    <div class="mb-3">
       <label for="gameName" class="form-label">Name</label>
       <InputText id="gameName" class="form-control" @bind-Value="gameState.Game.Name"/>
       <ValidationMessage For="() => gameState.Game.Name" />
@@ -93,6 +98,10 @@ else
 
   protected override void OnInitialized()
   {
+    if (string.IsNullOrWhiteSpace(gameState.Game.CreatorUserName))
+    {
+      gameState.Game.CreatorUserName = "elena@uclm.es";
+    }
     editContext = new EditContext(gameState.Game);
     messageStore = new ValidationMessageStore(editContext);
     editContext.OnValidationRequested += ValidateRules;
@@ -107,6 +116,11 @@ else
     if (String.IsNullOrWhiteSpace(gameState.Game.Name))
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Name)), "The game name is required");
+    }
+
+    if(String.IsNullOrWhiteSpace(gameState.Game.CreatorUserName))
+    {
+      messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.CreatorUserName)), "The user name is required.");
     }
 
     /*
@@ -152,7 +166,7 @@ else
     errorMessage = null;
     try
     {
-      gameState.Game.CreatorUserName = "elena@uclm.es";
+      // gameState.Game.CreatorUserName = "elena@uclm.es";
       GameDTO? createdGame = await apiservice.CreateGameAsync(gameState.Game);
 
       gameState.GameProcessed();

@@ -14,6 +14,7 @@ namespace AppForSEII.UIT.Shared
         private By submitButton = By.Id("submitButton");
         private By validationErrors = By.Id("ValidationErrors");
         private By okDialog = By.Id("Button_DialogOK");
+        private By creatorUserName = By.Id("creatorUserName");
 
 
         public CreateGame_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
@@ -83,10 +84,13 @@ namespace AppForSEII.UIT.Shared
 
         public void submitGame()
         {
+            // move focus out of the date/time inputs without clicking anything
+            ((IJavaScriptExecutor)_driver).ExecuteScript(
+                "if (document.activeElement) document.activeElement.blur();");
+            System.Threading.Thread.Sleep(500);   // let validation messages and layout settle
+
             WaitForBeingClickable(submitButton);
-            var button = _driver.FindElement(submitButton);
-            _driver.FindElement(gameDescription).Click();
-            System.Threading.Thread.Sleep(500);
+            var button = _driver.FindElement(submitButton);   // find it after the layout settled
 
             ((IJavaScriptExecutor)_driver).ExecuteScript(
                 "arguments[0].scrollIntoView({block: 'center'});", button);
@@ -113,5 +117,17 @@ namespace AppForSEII.UIT.Shared
             System.Threading.Thread.Sleep(500);
             return _driver.FindElements(okDialog).Count > 0;
         }
+
+        public void fillInCreator(string userName)
+        {
+            WaitForBeingVisible(creatorUserName);
+            var c = _driver.FindElement(creatorUserName);
+            c.Clear();
+            c.SendKeys(userName);
+        }
+
+        
     }
+
+    
 }

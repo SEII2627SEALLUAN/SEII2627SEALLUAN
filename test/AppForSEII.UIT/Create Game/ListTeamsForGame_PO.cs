@@ -54,6 +54,12 @@ namespace AppForSEII.UIT.Shared
         public void navigateToCreate()
         {
             WaitForBeingClickable(confirmTeams);
+            var confirm = _driver.FindElement(confirmTeams);
+
+            
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", confirm);
+            System.Threading.Thread.Sleep(500);
+
             _driver.FindElement(confirmTeams).Click();
         }
 

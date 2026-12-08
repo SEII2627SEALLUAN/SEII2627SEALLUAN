@@ -254,5 +254,25 @@ namespace AppForSEII.UIT.Shared
                 ignoreCase: true, ignoreLineEndingDifferences: true);
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_AF4_InvalidCaptain()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInCreator("peter@uclm.es");
+            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(4), "22:22");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.Equal("Error! The user is not the captain of any of the invited teams", createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences: true);
+        }
+
     }
 }
