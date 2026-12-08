@@ -24,7 +24,7 @@
 else
 {
   <EditForm EditContext="editContext" OnValidSubmit="OpenDialog">
-  <DataAnnotationsValidator />
+  
   <div id="ValidationErrors">
     <ValidationSummary /> 
   </div>
@@ -51,9 +51,10 @@ else
     </div>
     @foreach(var invitation in gameState.Game.Invitations)
     {
+      var messageId = "Message_" + invitation.Name.Replace(" ", "");
       <div class="mb-3">
         <label class="form-label">@invitation.Name message</label>
-        <InputText class="form-control" @bind-Value="invitation.Message" />
+        <InputText id="@messageId" class="form-control" @bind-Value="invitation.Message" />
         <ValidationMessage For="() => invitation.Message" />
       </div>
     }

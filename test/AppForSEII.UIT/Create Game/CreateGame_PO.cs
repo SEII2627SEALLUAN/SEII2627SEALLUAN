@@ -77,7 +77,22 @@ namespace AppForSEII.UIT.Shared
         public void submitGame()
         {
             WaitForBeingClickable(submitButton);
-            _driver.FindElement(submitButton).Click();
+            var button = _driver.FindElement(submitButton);
+            _driver.FindElement(gameDescription).Click();
+            System.Threading.Thread.Sleep(500);
+
+            ((IJavaScriptExecutor)_driver).ExecuteScript(
+                "arguments[0].scrollIntoView({block: 'center'});", button);
+            System.Threading.Thread.Sleep(300);
+
+            try
+            {
+                button.Click();
+            }
+            catch (ElementClickInterceptedException)
+            {
+                ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", _driver.FindElement(submitButton));
+            }
         }
 
         public string GetValidationErrors()
