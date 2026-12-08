@@ -33,16 +33,19 @@ namespace AppForSEII.UIT.Shared
         // Mandatory data
         private const string validPlace =  "Bernabeu";
         private const string validGameName = "Friendly match 2";
+        private const string validGameName2 = "Friendly match 3";
         private const string validMessage = "Dear Team, the game is starting!";
         // Game name that already exists
         private const string seedGameName = "Basketball night";
 
         private ListTeamsForGame_PO selectTeamsForGame_PO;
         private CreateGame_PO createGame_PO;
+        private DetailGame_PO detailGame_PO;
         public UCCreateGame_UIT(ITestOutputHelper output) : base(output)
         {
             selectTeamsForGame_PO = new ListTeamsForGame_PO(_driver, output);
             createGame_PO = new CreateGame_PO(_driver, output);
+            detailGame_PO = new DetailGame_PO(_driver, output);
         }
 
         private void PreconditionPerformLogin()
@@ -272,6 +275,81 @@ namespace AppForSEII.UIT.Shared
 
             // Assert
             Assert.Equal("Error! The user is not the captain of any of the invited teams", createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences: true);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_BasicFlow()
+        {
+            // Arrange
+            var description = "A friendly match";
+            var futureDate = DateTime.Today.AddDays(3);
+
+            var expectedGame = new List<String[]>
+            {
+                new string[] {validGameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace, description}
+            };
+
+            var expectedTeams = new List<String[]>
+            {
+                new string[] { teamName, captainName + " " + captainSurname, numberOfMembers, minimumAge, maxAge, sportName, validMessage},
+                new string[] { teamName2, captainName2 + " " + captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, validMessage},
+            };
+
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInGameInfo(validGameName, validPlace, futureDate, "18:00", description);
+            createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
+            createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.True(detailGame_PO.CheckGame(expectedGame), "The game detail is not correct");
+            Assert.True(detailGame_PO.CheckInvitedTeams(expectedTeams), "The teams invited are not correct");
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_BasicFlowNoDescription()
+        {
+            // Arrange
+            var futureDate = DateTime.Today.AddDays(3);
+
+            var expectedGame = new List<String[]>
+            {
+                new string[] {validGameName2, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace}
+            };
+
+            var expectedTeams = new List<String[]>
+            {
+                new string[] { teamName, captainName + " " + captainSurname, numberOfMembers, minimumAge, maxAge, sportName, validMessage},
+                new string[] { teamName2, captainName2 + " " + captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, validMessage},
+            };
+
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInGameInfo(validGameName, validPlace, futureDate, "18:00");
+            createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
+            createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.True(detailGame_PO.CheckGame(expectedGame), "The game detail is not correct");
+            Assert.True(detailGame_PO.CheckInvitedTeams(expectedTeams), "The teams invited are not correct");
+
+
         }
 
     }
