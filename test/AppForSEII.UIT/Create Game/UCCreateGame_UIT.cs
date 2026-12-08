@@ -30,11 +30,19 @@ namespace AppForSEII.UIT.Shared
         private const string minimumAge3 = "18";
         private const string maxAge3 = "40";
         private const string sportName3 = "Basketball";
+        // Mandatory data
+        private const string validPlace =  "Bernabeu";
+        private const string validGameName = "Friendly match 2";
+        private const string validMessage = "Dear Team, the game is starting!";
+        // Game name that already exists
+        private const string seedGameName = "Basketball night";
 
         private ListTeamsForGame_PO selectTeamsForGame_PO;
+        private CreateGame_PO createGame_PO;
         public UCCreateGame_UIT(ITestOutputHelper output) : base(output)
         {
             selectTeamsForGame_PO = new ListTeamsForGame_PO(_driver, output);
+            createGame_PO = new CreateGame_PO(_driver, output);
         }
 
         private void PreconditionPerformLogin()
@@ -157,6 +165,113 @@ namespace AppForSEII.UIT.Shared
             // Assert
             Assert.True(selectTeamsForGame_PO.IsAlertDifferentSportShown());
 
+        }
+
+        [Theory]
+        [InlineData("", validPlace, 2, validMessage, "The game name is required")]
+        [InlineData(validGameName, "Gym", 2, validMessage, "The place must have between 6 and 50 characters.")]
+        [InlineData(validGameName, validPlace, -1, validMessage, "The game must take place in the future.")]
+        [InlineData(validGameName, validPlace, 2, "The game is starting!", "The message must start with \"Dear Team,\" and have between 11 and 200 characters.")]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_AF5_MandatoryData(string gameName, string place, int daysFromToday, string message, string expectedError) 
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInGameInfo(gameName, place, DateTime.Today.AddDays(daysFromToday), "18:00");
+            createGame_PO.fillInMessage(teamName, message);
+            createGame_PO.submitGame();
+
+            // Assert
+            Assert.Equal(expectedError, createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences:true);
+            Assert.False(createGame_PO.IsDialogShown(), "The dialog must not open with invalid data");
+        }
+
+        [Fact]
+        [Trait("Level Testing", "Functional Testing")]
+        public void UC_3_AF5_DuplicatedGameName()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInGameInfo(seedGameName, validPlace, DateTime.Today.AddDays(1), "18:00");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.Equal("A game name must be unique", createGame_PO.GetValidationErrors().Trim(), 
+                ignoreCase: true, ignoreLineEndingDifferences: true);
+        }
+
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3AF5_DateTimeMandatory(bool isFilledDate, bool isFilledTime)
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInGameInfo(validGameName, validPlace,
+            isFilledDate ? DateTime.Today.AddDays(2) : null,
+            isFilledTime ? "18:00" : null);
+            createGame_PO.submitGame();
+
+            Assert.Equal("The date and the time are required.", createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences: true);
+            Assert.False(createGame_PO.IsDialogShown());
+
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_AF3_NotEnoughTeams()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.navigateToCreate();
+            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(3), "18:00");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.Equal("There should be at least '2'", createGame_PO.GetValidationErrors().Trim(),
+                ignoreCase: true, ignoreLineEndingDifferences: true);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_AF4_InvalidCaptain()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInCreator("peter@uclm.es");
+            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(4), "22:22");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.Equal("Error! The user is not the captain of any of the invited teams", createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences: true);
         }
 
     }
