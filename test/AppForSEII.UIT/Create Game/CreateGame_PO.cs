@@ -40,7 +40,7 @@ namespace AppForSEII.UIT.Shared
             System.Threading.Thread.Sleep(1500);
         }
 
-        public void fillInGameInfo(string name, string place, DateTime date, string time, string description = "")
+        public void fillInGameInfo(string name, string place, DateTime? date, string time, string description = "")
         {
 
             WaitForBeingVisible(gameName);
@@ -54,8 +54,15 @@ namespace AppForSEII.UIT.Shared
             inputGamePlaceFound.Clear();
             inputGamePlaceFound.SendKeys(place);
 
-            _driver.FindElement(startDate).SendKeys(date.ToString("dd/MM/yyyy"));
-            _driver.FindElement(gameTime).SendKeys(time.Replace(":", ""));
+            if (date != null)
+            {
+                _driver.FindElement(startDate).SendKeys(date.Value.ToString("dd/MM/yyyy"));
+            }
+            
+            if (time != null)
+            {
+                _driver.FindElement(gameTime).SendKeys(time.Replace(":", ""));   
+            }
 
             if (description != "")
             {

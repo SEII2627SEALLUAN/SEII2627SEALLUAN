@@ -32,7 +32,7 @@ namespace AppForSEII.UIT.Shared
         private const string sportName3 = "Basketball";
         // Mandatory data
         private const string validPlace =  "Bernabeu";
-        private const string validGameName = "Friendly match";
+        private const string validGameName = "Friendly match 2";
         private const string validMessage = "Dear Team, the game is starting!";
         // Game name that already exists
         private const string seedGameName = "Basketball night";
@@ -211,7 +211,48 @@ namespace AppForSEII.UIT.Shared
                 ignoreCase: true, ignoreLineEndingDifferences: true);
         }
 
-        
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3AF5_DateTimeMandatory(bool isFilledDate, bool isFilledTime)
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.navigateToCreate();
+
+            createGame_PO.fillInGameInfo(validGameName, validPlace,
+            isFilledDate ? DateTime.Today.AddDays(2) : null,
+            isFilledTime ? "18:00" : null);
+            createGame_PO.submitGame();
+
+            Assert.Equal("The date and the time are required.", createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences: true);
+            Assert.False(createGame_PO.IsDialogShown());
+
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_3_AF3_NotEnoughTeams()
+        {
+            // Act
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
+            selectTeamsForGame_PO.navigateToCreate();
+            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(3), "18:00");
+            createGame_PO.submitGame();
+            createGame_PO.PressOkModalDialog();
+
+            // Assert
+            Assert.Equal("There should be at least '2'", createGame_PO.GetValidationErrors().Trim(),
+                ignoreCase: true, ignoreLineEndingDifferences: true);
+        }
 
     }
 }
