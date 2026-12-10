@@ -242,13 +242,14 @@ namespace AppForSEII.UIT.Shared
         [Trait("LevelTesting", "Functional Testing")]
         public void UC3_8_AF3_NotEnoughTeams()
         {
+            var gameName = "Game" + DateTime.Now.Ticks;
             // Act
             Initial_step_opening_the_web_page();
             selectTeamsForGame_PO.GoToPageFromMenu();
             selectTeamsForGame_PO.SearchTeams(sportName, "");
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
             selectTeamsForGame_PO.navigateToCreate();
-            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(3), "18:00");
+            createGame_PO.fillInGameInfo(gameName, validPlace, DateTime.Today.AddDays(3), "18:00");
             createGame_PO.submitGame();
             createGame_PO.PressOkModalDialog();
 
@@ -261,6 +262,7 @@ namespace AppForSEII.UIT.Shared
         [Trait("LevelTesting", "Functional Testing")]
         public void UC3_9_AF4_InvalidCaptain()
         {
+            var gameName = "Game" + DateTime.Now.Ticks;
             // Act
             Initial_step_opening_the_web_page();
             selectTeamsForGame_PO.GoToPageFromMenu();
@@ -269,7 +271,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.navigateToCreate();
 
             createGame_PO.fillInCreator("peter@uclm.es");
-            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(4), "22:22");
+            createGame_PO.fillInGameInfo(gameName, validPlace, DateTime.Today.AddDays(4), "22:22");
             createGame_PO.submitGame();
             createGame_PO.PressOkModalDialog();
 
@@ -284,10 +286,12 @@ namespace AppForSEII.UIT.Shared
             // Arrange
             var description = "A friendly match";
             var futureDate = DateTime.Today.AddDays(3);
+            var gameName = "Game" + DateTime.Now.Ticks;
+
 
             var expectedGame = new List<String[]>
             {
-                new string[] {validGameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace, description}
+                new string[] {gameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace, description}
             };
 
             var expectedTeams = new List<String[]>
@@ -303,7 +307,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
             selectTeamsForGame_PO.navigateToCreate();
 
-            createGame_PO.fillInGameInfo(validGameName, validPlace, futureDate, "18:00", description);
+            createGame_PO.fillInGameInfo(gameName, validPlace, futureDate, "18:00", description);
             createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
             createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
             createGame_PO.submitGame();
@@ -320,10 +324,11 @@ namespace AppForSEII.UIT.Shared
         {
             // Arrange
             var futureDate = DateTime.Today.AddDays(3);
+            var gameName = "Game" + DateTime.Now.Ticks;
 
             var expectedGame = new List<String[]>
             {
-                new string[] {validGameName2, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace}
+                new string[] {gameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace}
             };
 
             var expectedTeams = new List<String[]>
@@ -339,7 +344,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
             selectTeamsForGame_PO.navigateToCreate();
 
-            createGame_PO.fillInGameInfo(validGameName2, validPlace, futureDate, "18:00");
+            createGame_PO.fillInGameInfo(gameName, validPlace, futureDate, "18:00");
             createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
             createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
             createGame_PO.submitGame();
