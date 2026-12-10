@@ -339,7 +339,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
             selectTeamsForGame_PO.navigateToCreate();
 
-            createGame_PO.fillInGameInfo(validGameName, validPlace, futureDate, "18:00");
+            createGame_PO.fillInGameInfo(validGameName2, validPlace, futureDate, "18:00");
             createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
             createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
             createGame_PO.submitGame();
