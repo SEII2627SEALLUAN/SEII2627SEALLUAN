@@ -232,5 +232,41 @@ namespace AppForSEII.UIT.CreateTeam
                 $"{userName1} {userSurname1}"));
             Assert.True(_detailTeam_PO.CheckInvitedPlayers(expectedInvitedPlayers));
         }
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_DetailTeam_ValidTeam()
+        {
+            // Arrange
+            int teamId = 1; // "Soccer Stars" from SeedData
+            var expectedInvitedPlayers = new List<string[]>
+            {
+                new string[] { "Peter", "Jackson", "28", "Join Soccer Stars team!" }
+            };
+
+            // Act
+            _driver.Navigate().GoToUrl(_URI + $"teams/detailteam?TeamID={teamId}");
+
+            // Assert
+            Assert.True(_detailTeam_PO.CheckTeamDetails(
+                "Soccer Stars",
+                "Soccer",
+                "18 - 40",
+                "Elena Navarro Martínez"));
+            Assert.True(_detailTeam_PO.CheckInvitedPlayers(expectedInvitedPlayers));
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_DetailTeam_InvalidId()
+        {
+            // Arrange
+            int invalidId = 99999;
+
+            // Act
+            _driver.Navigate().GoToUrl(_URI + $"teams/detailteam?TeamID={invalidId}");
+
+            // Assert
+            Assert.True(_detailTeam_PO.CheckError($"Error! There is no team with id={invalidId}."));
+        }
     }
 }
