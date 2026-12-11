@@ -1,5 +1,5 @@
 @page "/games/listteamsforgame"
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@rendermode InteractiveServer
 @using System.Runtime.CompilerServices
 @using AppForSEII.Web.API
 @using Microsoft.AspNetCore.Authorization
@@ -47,7 +47,7 @@ else if (!searched)
 }
 else if (Teams == null || !Teams.Any())
 {
-  <div class="alert alert-warning" id="noTeamsAlert">
+  <div class="alert alert-warning">
         There are no teams available for the selected filters. Try a different sport or captain.
     </div>
 }
@@ -56,59 +56,21 @@ else
   <h3>Teams</h3>
   @if (selectionError != null)
     {
-        <div class="alert alert-danger" id="alertSelectionError">@selectionError</div>
+        <div class="alert alert-danger">@selectionError</div>
     }
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle" id="availableTable">
-            <thead>
-                <tr>
-                    <th>Team</th>
-                    <th>Captain Name</th>
-                    <th>Captain Surname</th>
-                    <th>Number of members</th>
-                    <th>Minimum Age</th>
-                    <th>Maximum Age</th>
-                    <th>Sport</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach(var team in Teams)
-                {
-                    var teamId = team.Name.Replace(" ", "");
-                    <tr>
-                        <td>@team.Name</td>
-                        <td>@team.CaptainName</td>
-                        <td>@team.CaptainSurname</td>
-                        <td>@team.MaxMembers</td>
-                        <td>@team.MinAge</td>
-                        <td>@team.MaxAge</td>
-                        <td>@team.SportName</td>
-                        <td>
-                            <button type="button" class="btn btn-sm btn-outline-warning" id="SelectTeam_@teamId" @onclick="() => SelectTeam(team)">
-                                Select
-                            </button>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    /*
   <div class="accordion" id="accordionExample">
     @foreach(var team in Teams)
     {
       var isOpen = openTeam == team.Name;
-      var safeIdName = team.Name.Replace(" ", "");
       <div class="accordion-item">
       <h2 class="accordion-header">
-        <button class="accordion-button @(isOpen ? "" : "collapsed")" type="button" @onclick="() => Toggle(team.Name)" id="Team_@safeIdName">
+        <button class="accordion-button @(isOpen ? "" : "collapsed")" type="button" @onclick="() => Toggle(team.Name)">
           @team.Name
         </button>
       </h2>
       <div class="accordion-collapse collapse @(isOpen ? "show" : "")">
         <div class="accordion-body">
-          <table class="table table-striped table-hover align-middle" id="Table_@safeIdName">
+          <table class="table table-striped table-hover align-middle">
               <thead>
                   <tr>
                   <th scope="col">Captain Name</th>
@@ -143,7 +105,7 @@ else
     }
     
   </div>
-    */
+
 }
 <div class="mt-5">
     <h4>Selected teams (@gameState.Game.Invitations.Count)</h4>
@@ -155,7 +117,7 @@ else
     else
     {
         <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle" id="selectTable">
+            <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
                         <th>Team</th>
@@ -170,7 +132,6 @@ else
                 <tbody>
                     @foreach (var invitation in gameState.Game.Invitations)
                     {
-                        var removeTeamId = invitation.Name.Replace(" ", "");
                         <tr>
                             <td>@invitation.Name</td>
                             <td>@invitation.CaptainName</td>
@@ -180,7 +141,7 @@ else
                             <td>@invitation.MaxAge</td>
                             <td>@invitation.SportName</td>
                             <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-danger" id="RemoveTeam_@removeTeamId" @onclick="() => gameState.RemoveTeamFromGame(invitation)">
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="RemoveTeam_@invitation.Name" @onclick="() => gameState.RemoveTeamFromGame(invitation)">
                                     Remove
                                 </button>
                             </td>
@@ -188,7 +149,7 @@ else
                     }
                 </tbody>
             </table>
-            <button @onclick="goToCreateGame" type="button" class="btn btn-warning" id="confirmTeams">
+            <button @onclick="goToCreateGame" type="button" class="btn btn-warning" id="SearchTeams">
                 Confirm
             </button>
         </div>
@@ -200,8 +161,8 @@ else
 @* 3. C# logic *@
 @code {
     private ICollection<TeamForGameDTO>? Teams { get; set; } = new List<TeamForGameDTO>();
-    // private string? openTeam;
-    // private void Toggle(string name) => openTeam = openTeam == name ? null : name;
+    private string? openTeam;
+    private void Toggle(string name) => openTeam = openTeam == name ? null : name;
     private string selectedSport = "";
     private string captainName = "";
     private string? errorMessage;
@@ -227,6 +188,7 @@ else
             searched = true;
         }
         StateHasChanged();
+        searched = true;
     }
 
     private void SelectTeam(TeamForGameDTO team)
