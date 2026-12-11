@@ -1545,6 +1545,7 @@ namespace AppForSEII.Web.API
     {
 
         [Newtonsoft.Json.JsonProperty("customerName", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public int Id { get; set; }
         public string CustomerName { get; set; }
 
         [Newtonsoft.Json.JsonProperty("customerSurname", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
