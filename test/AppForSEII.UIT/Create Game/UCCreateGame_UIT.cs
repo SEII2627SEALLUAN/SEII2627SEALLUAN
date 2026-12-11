@@ -59,7 +59,7 @@ namespace AppForSEII.UIT.Shared
         [InlineData(teamName, captainName, captainSurname, numberOfMembers, minimumAge, maxAge, sportName, teamName2, captainName2, captainSurname2, numberOfMembers2, minimumAge2, maxAge2, sportName2, sportName, "")]
 
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3_AF2_UC_filtering(
+        public void UC3_4_5_6_AF2_UC_filtering(
             string teamName, string captainName, string captainSurname, string numberOfMembers,
             string minimumAge, string maxAge, string sportName,
             string teamName2, string captainName2, string captainSurname2, string numberOfMembers2,
@@ -82,7 +82,7 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC3_AF1_NoTeamsAvailable()
+        public void UC3_3_AF1_NoTeamsAvailable()
         {
             // Act
             Initial_step_opening_the_web_page();
@@ -95,7 +95,7 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("Level Testing", "Functional Testing")]
-        public void UC_3_AF2_UC_filteringBySport()
+        public void UC3_7_AF2_UC_filteringBySport()
         {
             // Arrange
             var expectedTeam = new List<string[]>
@@ -114,7 +114,7 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("Level Testing", "Functional Testing")]
-        public void UC_3_ConfirmAvailability()
+        public void UC3_ConfirmAvailability()
         {
             // Act 
             Initial_step_opening_the_web_page();
@@ -134,7 +134,7 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("Level Testing", "Functional Testing")]
-        public void UC_3_ModifySelectedTeams()
+        public void UC3_ModifySelectedTeams()
         {
             // Arrange
             var expectedTeam = new List<string[]>
@@ -154,7 +154,7 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("Level Testing", "Functional Testing")]
-        public void UC_3_TeamsFromDifferentSports()
+        public void UC3_TeamsFromDifferentSports()
         {
             // Act
             Initial_step_opening_the_web_page();
@@ -176,7 +176,7 @@ namespace AppForSEII.UIT.Shared
         [InlineData(validGameName, validPlace, -1, validMessage, "The game must take place in the future.")]
         [InlineData(validGameName, validPlace, 2, "The game is starting!", "The message must start with \"Dear Team,\" and have between 11 and 200 characters.")]
         [Trait("Level Testing", "Functional Testing")]
-        public void UC_3_AF5_MandatoryData(string gameName, string place, int daysFromToday, string message, string expectedError) 
+        public void UC3_10_11_12_13_AF5_MandatoryData(string gameName, string place, int daysFromToday, string message, string expectedError) 
         {
             // Act
             Initial_step_opening_the_web_page();
@@ -196,7 +196,7 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("Level Testing", "Functional Testing")]
-        public void UC_3_AF5_DuplicatedGameName()
+        public void UC3_14_AF5_DuplicatedGameName()
         {
             // Act
             Initial_step_opening_the_web_page();
@@ -219,7 +219,7 @@ namespace AppForSEII.UIT.Shared
         [InlineData(true, false)]
         [InlineData(false, true)]
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3AF5_DateTimeMandatory(bool isFilledDate, bool isFilledTime)
+        public void UC3_15_16_17_AF5_DateTimeMandatory(bool isFilledDate, bool isFilledTime)
         {
             // Act
             Initial_step_opening_the_web_page();
@@ -240,15 +240,16 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3_AF3_NotEnoughTeams()
+        public void UC3_8_AF3_NotEnoughTeams()
         {
+            var gameName = "Game" + DateTime.Now.Ticks;
             // Act
             Initial_step_opening_the_web_page();
             selectTeamsForGame_PO.GoToPageFromMenu();
             selectTeamsForGame_PO.SearchTeams(sportName, "");
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName});
             selectTeamsForGame_PO.navigateToCreate();
-            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(3), "18:00");
+            createGame_PO.fillInGameInfo(gameName, validPlace, DateTime.Today.AddDays(3), "18:00");
             createGame_PO.submitGame();
             createGame_PO.PressOkModalDialog();
 
@@ -259,8 +260,9 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3_AF4_InvalidCaptain()
+        public void UC3_9_AF4_InvalidCaptain()
         {
+            var gameName = "Game" + DateTime.Now.Ticks;
             // Act
             Initial_step_opening_the_web_page();
             selectTeamsForGame_PO.GoToPageFromMenu();
@@ -269,7 +271,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.navigateToCreate();
 
             createGame_PO.fillInCreator("peter@uclm.es");
-            createGame_PO.fillInGameInfo(validGameName, validPlace, DateTime.Today.AddDays(4), "22:22");
+            createGame_PO.fillInGameInfo(gameName, validPlace, DateTime.Today.AddDays(4), "22:22");
             createGame_PO.submitGame();
             createGame_PO.PressOkModalDialog();
 
@@ -279,15 +281,17 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3_BasicFlow()
+        public void UC3_1_BasicFlow()
         {
             // Arrange
             var description = "A friendly match";
             var futureDate = DateTime.Today.AddDays(3);
+            var gameName = "Game" + DateTime.Now.Ticks;
+
 
             var expectedGame = new List<String[]>
             {
-                new string[] {validGameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace, description}
+                new string[] {gameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace, description}
             };
 
             var expectedTeams = new List<String[]>
@@ -303,7 +307,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
             selectTeamsForGame_PO.navigateToCreate();
 
-            createGame_PO.fillInGameInfo(validGameName, validPlace, futureDate, "18:00", description);
+            createGame_PO.fillInGameInfo(gameName, validPlace, futureDate, "18:00", description);
             createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
             createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
             createGame_PO.submitGame();
@@ -316,14 +320,15 @@ namespace AppForSEII.UIT.Shared
 
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
-        public void UC_3_BasicFlowNoDescription()
+        public void UC3_2_BasicFlowNoDescription()
         {
             // Arrange
             var futureDate = DateTime.Today.AddDays(3);
+            var gameName = "Game" + DateTime.Now.Ticks;
 
             var expectedGame = new List<String[]>
             {
-                new string[] {validGameName2, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace}
+                new string[] {gameName, sportName, futureDate.ToString("dd/MM/yyyy"), "18:00", validPlace}
             };
 
             var expectedTeams = new List<String[]>
@@ -339,7 +344,7 @@ namespace AppForSEII.UIT.Shared
             selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
             selectTeamsForGame_PO.navigateToCreate();
 
-            createGame_PO.fillInGameInfo(validGameName, validPlace, futureDate, "18:00");
+            createGame_PO.fillInGameInfo(gameName, validPlace, futureDate, "18:00");
             createGame_PO.fillInMessage(teamName, "Dear Team, the game is starting!");
             createGame_PO.fillInMessage(teamName2, "Dear Team, the game is starting!");
             createGame_PO.submitGame();
