@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using AppForSEII.UIT.Shared;
+using OpenQA.Selenium;
+using Xunit.Abstractions;
 
 namespace AppForSEII.UIT.CreateTeam
 {
@@ -29,8 +30,18 @@ namespace AppForSEII.UIT.CreateTeam
         public void SearchUsers(string sportFilter, string ageFilter)
         {
             WaitForBeingVisible(_sportBy);
-            _sport().SendKeys(sportFilter);
-            _age().SendKeys(ageFilter);
+            _sport().Clear();
+            if (!string.IsNullOrEmpty(sportFilter))
+            {
+                _sport().SendKeys(sportFilter);
+            }
+
+            WaitForBeingVisible(_ageBy);
+            _age().Clear();
+            if (!string.IsNullOrEmpty(ageFilter))
+            {
+                _age().SendKeys(ageFilter);
+            }
 
             WaitForBeingClickable(_searchUsersBy);
             _searchUsersButton().Click();
@@ -41,8 +52,9 @@ namespace AppForSEII.UIT.CreateTeam
         {
             foreach (var userName in userNames)
             {
-                WaitForBeingClickable(By.Id($"SelectUser_{userName}"));
-                _driver.FindElement(By.Id($"SelectUser_{userName}")).Click();
+                By selectBy = By.Id($"SelectUser_{userName}");
+                WaitForBeingClickable(selectBy);
+                _driver.FindElement(selectBy).Click();
             }
         }
 
@@ -50,8 +62,9 @@ namespace AppForSEII.UIT.CreateTeam
         {
             foreach (var userName in userNames)
             {
-                WaitForBeingClickable(By.Id($"RemoveUser_{userName}"));
-                _driver.FindElement(By.Id($"RemoveUser_{userName}")).Click();
+                By removeBy = By.Id($"RemoveUser_{userName}");
+                WaitForBeingClickable(removeBy);
+                _driver.FindElement(removeBy).Click();
             }
         }
 
@@ -68,7 +81,8 @@ namespace AppForSEII.UIT.CreateTeam
 
         public bool CheckMessageError(string expectedError)
         {
-            return _driver.PageSource.Contains(expectedError);
+            WaitForBeingVisible(_errorMessageBy);
+            return _driver.FindElement(_errorMessageBy).Text.Contains(expectedError);
         }
     }
 }

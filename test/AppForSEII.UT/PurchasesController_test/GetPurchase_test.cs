@@ -68,8 +68,7 @@ namespace AppForSEII.UT.PurchasesController_test
             var mock = new Mock<ILogger<PurchasesController>>();
             ILogger<PurchasesController> logger = mock.Object;
             PurchasesController controller = new PurchasesController(_context, logger);
-            var expectedPurchase = new PurchaseDetailDTO(
-                0, //create expected
+            var expectedPurchase = new PurchaseDetailDTO( //create expected
                 "Elena",
                 "Navarro",
                 new DateTime(2026, 11, 15),
