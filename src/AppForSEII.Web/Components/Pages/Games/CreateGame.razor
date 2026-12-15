@@ -24,15 +24,8 @@
 else
 {
   <EditForm EditContext="editContext" OnValidSubmit="OpenDialog">
-  
-  <div id="ValidationErrors">
-    <ValidationSummary /> 
-  </div>
-    <div class="mb-3">
-      <label for="creatorUserName" class="form-label">Creator user name</label>
-      <InputText id="creatorUserName" class="form-control" @bind-Value="gameState.Game.CreatorUserName" />
-      <ValidationMessage For="() => gameState.Game.CreatorUserName" />
-    </div>
+  <DataAnnotationsValidator />
+  <ValidationSummary />    
     <div class="mb-3">
       <label for="gameName" class="form-label">Name</label>
       <InputText id="gameName" class="form-control" @bind-Value="gameState.Game.Name"/>
@@ -56,10 +49,9 @@ else
     </div>
     @foreach(var invitation in gameState.Game.Invitations)
     {
-      var messageId = "Message_" + invitation.Name.Replace(" ", "");
       <div class="mb-3">
         <label class="form-label">@invitation.Name message</label>
-        <InputText id="@messageId" class="form-control" @bind-Value="invitation.Message" />
+        <InputText class="form-control" @bind-Value="invitation.Message" />
         <ValidationMessage For="() => invitation.Message" />
       </div>
     }
@@ -69,7 +61,7 @@ else
         <ValidationMessage For="() => gameState.Game.Description" />
     </div>
 
-    <button type="submit" class="btn btn-warning" id="submitButton">Submit</button>
+    <button type="submit" class="btn btn-warning">Submit</button>
   </EditForm>
   @if (showDialog)
   {
@@ -98,10 +90,6 @@ else
 
   protected override void OnInitialized()
   {
-    if (string.IsNullOrWhiteSpace(gameState.Game.CreatorUserName))
-    {
-      gameState.Game.CreatorUserName = "elena@uclm.es";
-    }
     editContext = new EditContext(gameState.Game);
     messageStore = new ValidationMessageStore(editContext);
     editContext.OnValidationRequested += ValidateRules;
@@ -116,11 +104,6 @@ else
     if (String.IsNullOrWhiteSpace(gameState.Game.Name))
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Name)), "The game name is required");
-    }
-
-    if(String.IsNullOrWhiteSpace(gameState.Game.CreatorUserName))
-    {
-      messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.CreatorUserName)), "The user name is required.");
     }
 
     /*
@@ -150,8 +133,8 @@ else
       }
 
     }
-    var place = gameState.Game.Place?.Trim() ?? "";
-    if (place.Length < 6 || place.Length > 50)
+
+    if (gameState.Game.Place.Length < 6 || gameState.Game.Place.Length > 50)
     {
       messageStore.Add(new FieldIdentifier(gameState.Game, nameof(gameState.Game.Place)), "The place must have between 6 and 50 characters.");
 
@@ -166,7 +149,7 @@ else
     errorMessage = null;
     try
     {
-      // gameState.Game.CreatorUserName = "elena@uclm.es";
+      gameState.Game.CreatorUserName = "elena@uclm.es";
       GameDTO? createdGame = await apiservice.CreateGameAsync(gameState.Game);
 
       gameState.GameProcessed();

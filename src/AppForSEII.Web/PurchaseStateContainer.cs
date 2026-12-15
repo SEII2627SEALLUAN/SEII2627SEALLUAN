@@ -28,23 +28,21 @@ namespace AppForSEII.Web {
                     Gender = Item.Gender,
                     Price = Item.Price,
                     Size = Item.Size,
-                    SportName = Item.SportName,
-                    Quantity = 1,
                 }
             );
-            NotifyStateChanged();
+
         }
 
         //to delete Items from the list of selected Items
-        public void RemovePurchaseItem(PurchaseItemDTO item) {
+        public void RemovePurchaseItemToRent(PurchaseItemDTO item) {
             Purchase.PurchaseItems.Remove(item);
-            NotifyStateChanged();
+
         }
 
         //we eliminate all the Items from the list
-        public void ClearShoppingCart() {
+        public void ClearRentingCart() {
             Purchase.PurchaseItems.Clear();
-            NotifyStateChanged();
+
         }
 
         //we have already finished the process of renting, thus, we create a new Purchase 
@@ -53,7 +51,6 @@ namespace AppForSEII.Web {
             Purchase = new PurchaseForCreateDTO() {
                 PurchaseItems = new List<PurchaseItemDTO>()
             };
-        NotifyStateChanged();
         }
     }
 }
