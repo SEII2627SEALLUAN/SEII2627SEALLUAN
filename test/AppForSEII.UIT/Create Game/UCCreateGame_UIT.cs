@@ -92,6 +92,26 @@ namespace AppForSEII.UIT.Shared
             Assert.True(selectTeamsForGame_PO.IsAlertNoTeamsShown());
 
         }
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void BF_AF2_AF5()
+        {
+            Initial_step_opening_the_web_page();
+            selectTeamsForGame_PO.GoToPageFromMenu();
+            // Filter by sport
+            selectTeamsForGame_PO.SearchTeams(sportName, "");
+            // Selecting teams from the list
+            selectTeamsForGame_PO.selectingTeamsButton(new List<string> {teamName, teamName2});
+            selectTeamsForGame_PO.navigateToCreate();
+            // Fill in information except for game's name
+            createGame_PO.fillInGameInfo("", validPlace, DateTime.Today.AddDays(3), "18:00");
+            createGame_PO.fillInMessage(teamName, validMessage);
+            createGame_PO.fillInMessage(teamName2, validMessage);
+            createGame_PO.submitGame();
+
+            Assert.Equal("The game name is required", createGame_PO.GetValidationErrors().Trim(), ignoreCase: true, ignoreLineEndingDifferences:true);
+            Assert.False(createGame_PO.IsDialogShown(), "The dialog must not open with invalid data");
+        }
 
         [Fact]
         [Trait("Level Testing", "Functional Testing")]
